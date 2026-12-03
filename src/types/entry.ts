@@ -1,8 +1,8 @@
 // 明細の種類（予算 or 支出）
-export type EntryType = "budget" | "expense";
+export type EntryType = 'budget' | 'expense';
 
 // 支出元（通常予算 or 予備費）
-export type BudgetType = "normal" | "reserve";
+export type BudgetType = 'normal' | 'reserve';
 
 // 予算・支出の入力フォームで入力された値
 export type EntryFormValues = {

@@ -32,31 +32,51 @@ export default function UserForm({
   return (
     <form onSubmit={onSubmit} className={formCardStyle}>
       <div className={fieldStyle}>
-        <label className={labelStyle} htmlFor="name">氏名</label>
-        <input type="text" id="name" name="name" required
-          defaultValue={initialValues.name} className={inputStyle}
+        <label className={labelStyle} htmlFor="name">
+          氏名
+        </label>
+        <input
+          type="text"
+          id="name"
+          name="name"
+          required
+          defaultValue={initialValues.name}
+          className={inputStyle}
         />
       </div>
 
       <div className={fieldStyle}>
-        <label className={labelStyle} htmlFor="email">メールアドレス</label>
-        <input type="email" id="email" name="email" required
-          defaultValue={initialValues.email} className={inputStyle}
+        <label className={labelStyle} htmlFor="email">
+          メールアドレス
+        </label>
+        <input
+          type="email"
+          id="email"
+          name="email"
+          required
+          defaultValue={initialValues.email}
+          className={inputStyle}
         />
       </div>
 
       {withPassword && (
         <>
           <div className={fieldStyle}>
-            <label className={labelStyle} htmlFor="password">パスワード</label>
-            <input type="password" id="password" name="password" required
-              className={inputStyle}
-            />
+            <label className={labelStyle} htmlFor="password">
+              パスワード
+            </label>
+            <input type="password" id="password" name="password" required className={inputStyle} />
           </div>
 
           <div className={fieldStyle}>
-            <label className={labelStyle} htmlFor="confirmPassword">パスワード（確認用）</label>
-            <input type="password" id="confirmPassword" name="confirmPassword" required
+            <label className={labelStyle} htmlFor="confirmPassword">
+              パスワード（確認用）
+            </label>
+            <input
+              type="password"
+              id="confirmPassword"
+              name="confirmPassword"
+              required
               className={inputStyle}
             />
           </div>

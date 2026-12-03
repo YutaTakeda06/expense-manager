@@ -1,11 +1,11 @@
-"use client";
+'use client';
 
-import { useEffect, useState } from "react";
+import { useEffect, useState } from 'react';
 
-import type { Budget } from "@/types/budget";
-import type { Expense } from "@/types/expense";
-import type { Category } from "@/types/category";
-import type { BudgetType } from "@/types/entry";
+import type { Budget } from '@/types/budget';
+import type { Expense } from '@/types/expense';
+import type { Category } from '@/types/category';
+import type { BudgetType } from '@/types/entry';
 
 // ---- API から返される DB の行の形（列名は DB と同じ snake_case） ----
 
@@ -35,7 +35,7 @@ type ReserveBudgetRow = {
 // API から配列データを取得する（配列でなければ失敗として扱う）
 // ※このフックはブラウザで動くため、URL は同じサイトの /api/... を指定する
 async function fetchRows<T>(path: string, signal: AbortSignal): Promise<T[]> {
-  const res = await fetch(path, { cache: "no-store", signal });
+  const res = await fetch(path, { cache: 'no-store', signal });
 
   // APIから返されたデータをJavaScriptの配列に変換
   const rows = await res.json();
@@ -54,29 +54,26 @@ export function useFetchExpenseData() {
   const [categories, setCategories] = useState<Category[]>([]);
   const [budgetList, setBudgetList] = useState<Budget[]>([]);
   const [expenseList, setExpenseList] = useState<Expense[]>([]);
-  const [reserveBudgetValues, setReserveBudgetValues] = useState<
-    Record<string, number>
-  >({});
+  const [reserveBudgetValues, setReserveBudgetValues] = useState<Record<string, number>>({});
 
   useEffect(() => {
     const controller = new AbortController();
 
     const fetchAll = async () => {
       try {
-        const [categoryRows, budgetRows, expenseRows, reserveBudgetRows] =
-          await Promise.all([
-            fetchRows<CategoryRow>("/api/categories", controller.signal),
-            fetchRows<BudgetRow>("/api/budgets", controller.signal),
-            fetchRows<ExpenseRow>("/api/expenses", controller.signal),
-            fetchRows<ReserveBudgetRow>("/api/reserveBudgets", controller.signal),
-          ]);
+        const [categoryRows, budgetRows, expenseRows, reserveBudgetRows] = await Promise.all([
+          fetchRows<CategoryRow>('/api/categories', controller.signal),
+          fetchRows<BudgetRow>('/api/budgets', controller.signal),
+          fetchRows<ExpenseRow>('/api/expenses', controller.signal),
+          fetchRows<ReserveBudgetRow>('/api/reserveBudgets', controller.signal),
+        ]);
 
         // カテゴリの形式に変換
         setCategories(
           categoryRows.map((row) => ({
             id: row.id,
             categoryName: row.category_name,
-          }))
+          })),
         );
 
         // 予算の形式に変換
@@ -87,7 +84,7 @@ export function useFetchExpenseData() {
             amount: row.amount,
             categoryId: row.category_id,
             memo: row.memo ?? undefined,
-          }))
+          })),
         );
 
         // 支出の形式に変換
@@ -99,24 +96,22 @@ export function useFetchExpenseData() {
             categoryId: row.category_id,
             memo: row.memo ?? undefined,
             budgetType: row.budget_type,
-          }))
+          })),
         );
 
         // 予備費は「YYYY-MM」をキーにした形に変換
         setReserveBudgetValues(
-          Object.fromEntries(
-            reserveBudgetRows.map((row) => [row.month.slice(0, 7), row.amount])
-          )
+          Object.fromEntries(reserveBudgetRows.map((row) => [row.month.slice(0, 7), row.amount])),
         );
 
         setIsLoading(false);
       } catch (error) {
-        if (error instanceof Error && error.name === "AbortError") {
+        if (error instanceof Error && error.name === 'AbortError') {
           return;
         }
 
-        console.error("データの取得に失敗しました。", error);
-        setLoadError("データの取得に失敗しました。");
+        console.error('データの取得に失敗しました。', error);
+        setLoadError('データの取得に失敗しました。');
         setIsLoading(false);
       }
     };

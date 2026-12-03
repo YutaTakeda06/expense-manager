@@ -1,14 +1,14 @@
-"use client";
+'use client';
 
-import Link from "next/link";
-import { usePathname } from "next/navigation";
-import { CalendarDays, CircleUser, Tags } from "lucide-react";
+import Link from 'next/link';
+import { usePathname } from 'next/navigation';
+import { CalendarDays, CircleUser, Tags } from 'lucide-react';
 
 // メニュー項目
 const menuItems = [
-  { name: "カレンダー", href: "/calendar", icon: CalendarDays },
-  { name: "カテゴリ管理", href: "/categories", icon: Tags },
-  { name: "マイページ", href: "/account", icon: CircleUser },
+  { name: 'カレンダー', href: '/calendar', icon: CalendarDays },
+  { name: 'カテゴリ管理', href: '/categories', icon: Tags },
+  { name: 'マイページ', href: '/account', icon: CircleUser },
 ];
 
 type SideMenuProps = {
@@ -30,8 +30,7 @@ export default function SideMenu({ onResetPage }: SideMenuProps) {
             // そのページ自体を表示中か
             const isCurrentPage = pathname === item.href;
             // 選択中の表示にするか（/account/edit などの下の階層も含める）
-            const isActive =
-              isCurrentPage || pathname.startsWith(`${item.href}/`);
+            const isActive = isCurrentPage || pathname.startsWith(`${item.href}/`);
             const Icon = item.icon;
 
             return (
@@ -45,9 +44,7 @@ export default function SideMenu({ onResetPage }: SideMenuProps) {
                     }
                   }}
                   className={`flex items-center gap-2 rounded-lg px-3 py-2 ${
-                    isActive
-                      ? "bg-blue-600 text-white"
-                      : "text-gray-700 hover:bg-gray-200"
+                    isActive ? 'bg-blue-600 text-white' : 'text-gray-700 hover:bg-gray-200'
                   }`}
                 >
                   <Icon size={18} />

@@ -14,7 +14,7 @@ export async function GET() {
     // DBから予算データを取得（user_id は返さない）
     const budgets = await executeQuery(
       'SELECT id, date, amount, category_id, memo FROM budgets WHERE user_id = ? ORDER BY date, id;',
-      [user.userId]
+      [user.userId],
     );
     return NextResponse.json(budgets);
   } catch (err) {
@@ -41,7 +41,7 @@ export async function POST(request: NextRequest) {
     // 予算を追加（user_id はログイン中のユーザー）
     const { insertId } = await executeMutation(
       'INSERT INTO budgets (user_id, date, amount, category_id, memo) VALUES (?, ?, ?, ?, ?);',
-      [user.userId, date, amount, categoryId, memo]
+      [user.userId, date, amount, categoryId, memo],
     );
 
     // 追加した予算のIDを返す

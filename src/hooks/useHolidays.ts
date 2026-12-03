@@ -1,6 +1,6 @@
-"use client";
+'use client';
 
-import { useEffect, useState } from "react";
+import { useEffect, useState } from 'react';
 
 // 指定した年の祝日を取得する（キー：YYYY-MM-DD、値：祝日名）
 // 年が変わったときだけ取得し直す
@@ -12,24 +12,23 @@ export function useHolidays(year: number) {
 
     const fetchHolidays = async () => {
       try {
-        const response = await fetch(
-          `https://holidays-jp.github.io/api/v1/${year}/date.json`,
-          { signal: controller.signal }
-        );
+        const response = await fetch(`https://holidays-jp.github.io/api/v1/${year}/date.json`, {
+          signal: controller.signal,
+        });
 
         if (!response.ok) {
-          throw new Error("祝日データの取得に失敗しました。");
+          throw new Error('祝日データの取得に失敗しました。');
         }
 
         const data: Record<string, string> = await response.json();
 
         setHolidays(data);
       } catch (error) {
-        if (error instanceof Error && error.name === "AbortError") {
+        if (error instanceof Error && error.name === 'AbortError') {
           return;
         }
 
-        console.error("祝日データの取得に失敗しました。", error);
+        console.error('祝日データの取得に失敗しました。', error);
       }
     };
 

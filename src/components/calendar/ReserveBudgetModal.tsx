@@ -1,13 +1,8 @@
-"use client";
+'use client';
 
-import { useState } from "react";
-import Modal from "@/components/common/Modal";
-import {
-  inputStyle,
-  labelStyle,
-  primaryButtonStyle,
-  secondaryButtonStyle,
-} from "@/lib/formStyles";
+import { useState } from 'react';
+import Modal from '@/components/common/Modal';
+import { inputStyle, labelStyle, primaryButtonStyle, secondaryButtonStyle } from '@/lib/formStyles';
 
 type ReserveBudgetModalProps = {
   year: number;
@@ -37,8 +32,8 @@ export default function ReserveBudgetModal({
     const amount = Number(input);
 
     // 未入力・不正な値をチェック（0円以上の整数）
-    if (input.trim() === "" || !Number.isInteger(amount) || amount < 0) {
-      alert("0円以上の整数で金額を入力してください。");
+    if (input.trim() === '' || !Number.isInteger(amount) || amount < 0) {
+      alert('0円以上の整数で金額を入力してください。');
       return;
     }
 
@@ -65,11 +60,7 @@ export default function ReserveBudgetModal({
       </div>
 
       <div className="flex justify-end gap-2">
-        <button
-          type="button"
-          onClick={onClose}
-          className={secondaryButtonStyle}
-        >
+        <button type="button" onClick={onClose} className={secondaryButtonStyle}>
           キャンセル
         </button>
 
@@ -79,7 +70,7 @@ export default function ReserveBudgetModal({
           disabled={isSubmitting}
           className={primaryButtonStyle}
         >
-          {isSubmitting ? "保存中..." : "保存"}
+          {isSubmitting ? '保存中...' : '保存'}
         </button>
       </div>
     </Modal>

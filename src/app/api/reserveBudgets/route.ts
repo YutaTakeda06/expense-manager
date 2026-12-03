@@ -13,7 +13,7 @@ export async function GET() {
     // DBから予備費データを取得（user_id は返さない）
     const reserveBudgets = await executeQuery(
       'SELECT id, month, amount FROM reserve_budgets WHERE user_id = ? ORDER BY month;',
-      [user.userId]
+      [user.userId],
     );
     return NextResponse.json(reserveBudgets);
   } catch (err) {
@@ -39,7 +39,10 @@ export async function PUT(request: NextRequest) {
 
     // 金額（0円以上の整数）
     if (typeof amount !== 'number' || !Number.isInteger(amount) || amount < 0) {
-      return NextResponse.json({ message: '金額は0円以上の整数で入力してください。' }, { status: 400 });
+      return NextResponse.json(
+        { message: '金額は0円以上の整数で入力してください。' },
+        { status: 400 },
+      );
     }
 
     // month は DATE 型なので、その月の1日として保存
@@ -47,7 +50,7 @@ export async function PUT(request: NextRequest) {
     await executeMutation(
       `INSERT INTO reserve_budgets (user_id, month, amount) VALUES (?, ?, ?)
        ON DUPLICATE KEY UPDATE amount = VALUES(amount);`,
-      [user.userId, `${month}-01`, amount]
+      [user.userId, `${month}-01`, amount],
     );
 
     return NextResponse.json({ message: '予備費を保存しました。' });

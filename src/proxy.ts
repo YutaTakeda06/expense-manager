@@ -40,22 +40,22 @@ export async function proxy(request: NextRequest) {
   }
 
   // 現在のURLパスが、保護ページのいずれかに該当するかチェック
-  const isProtected = [...authPages].some((path) =>
-    pathname.startsWith(path)
-  );
+  const isProtected = [...authPages].some((path) => pathname.startsWith(path));
 
   // 保護ページでなければリクエストを許可
   if (!isProtected) return NextResponse.next();
 
   // クッキーからトークン取得
   const token = request.cookies.get(AUTH_TOKEN)?.value;
-  if (!token) { // トークンがなければログインページへ
+  if (!token) {
+    // トークンがなければログインページへ
     return redirectToLogin(request);
   }
 
   // ユーザー情報を取得してトークン検証
   const user = await verifyToken(token);
-  if (!user) { // 検証NGならログインページへ
+  if (!user) {
+    // 検証NGならログインページへ
     return redirectToLogin(request);
   }
 

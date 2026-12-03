@@ -21,13 +21,16 @@ export async function PUT(request: NextRequest) {
 
     // 新しいパスワードの文字数チェック
     if (newPassword.length < 8) {
-      return NextResponse.json({ message: 'パスワードは8文字以上で入力してください。' }, { status: 400 });
+      return NextResponse.json(
+        { message: 'パスワードは8文字以上で入力してください。' },
+        { status: 400 },
+      );
     }
 
     // 現在のパスワードを取得
     const result = await executeQuery<{ password: string }>(
       'SELECT password FROM users WHERE id = ?',
-      [user.userId]
+      [user.userId],
     );
     const oldHashed = result[0]?.password;
     if (!oldHashed) {
@@ -37,15 +40,15 @@ export async function PUT(request: NextRequest) {
     // 現在のパスワードが正しいかチェック
     const passwordMatch = await bcrypt.compare(oldPassword, oldHashed);
     if (!passwordMatch) {
-      return NextResponse.json({ message: '現在のパスワードが正しくありません。' }, { status: 400 });
+      return NextResponse.json(
+        { message: '現在のパスワードが正しくありません。' },
+        { status: 400 },
+      );
     }
 
     // 新しいパスワードをハッシュ化して更新
     const newHashed = await bcrypt.hash(newPassword, 10);
-    await executeQuery(
-      'UPDATE users SET password = ? WHERE id = ?',
-      [newHashed, user.userId]
-    );
+    await executeQuery('UPDATE users SET password = ? WHERE id = ?', [newHashed, user.userId]);
 
     return NextResponse.json({ message: 'パスワードを変更しました。' });
   } catch (err) {

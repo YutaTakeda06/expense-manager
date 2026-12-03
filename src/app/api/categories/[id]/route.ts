@@ -32,7 +32,7 @@ export async function PUT(request: NextRequest, ctx: RouteContext<'/api/categori
     // ※名前が変わらない場合 affectedRows は 1（一致した行数）になる
     const { affectedRows } = await executeMutation(
       'UPDATE categories SET category_name = ? WHERE id = ? AND user_id = ?;',
-      [result.name, id, user.userId]
+      [result.name, id, user.userId],
     );
     if (affectedRows === 0) {
       return NextResponse.json({ message: 'カテゴリが見つかりません。' }, { status: 404 });
@@ -42,7 +42,10 @@ export async function PUT(request: NextRequest, ctx: RouteContext<'/api/categori
   } catch (err) {
     // 同じ名前のカテゴリがすでにある（UNIQUE 制約違反）
     if (getMysqlErrno(err) === MYSQL_ERROR_DUPLICATE_ENTRY) {
-      return NextResponse.json({ message: '同じ名前のカテゴリが既に存在します。' }, { status: 409 });
+      return NextResponse.json(
+        { message: '同じ名前のカテゴリが既に存在します。' },
+        { status: 409 },
+      );
     }
     console.error('カテゴリ更新エラー：', err);
     return NextResponse.json({ message: 'サーバーエラーが発生しました。' }, { status: 500 });
@@ -65,7 +68,7 @@ export async function DELETE(_request: NextRequest, ctx: RouteContext<'/api/cate
     // 自分のカテゴリだけ削除できるよう user_id でも絞り込む
     const { affectedRows } = await executeMutation(
       'DELETE FROM categories WHERE id = ? AND user_id = ?;',
-      [id, user.userId]
+      [id, user.userId],
     );
     if (affectedRows === 0) {
       return NextResponse.json({ message: 'カテゴリが見つかりません。' }, { status: 404 });
@@ -77,7 +80,7 @@ export async function DELETE(_request: NextRequest, ctx: RouteContext<'/api/cate
     if (getMysqlErrno(err) === MYSQL_ERROR_ROW_IS_REFERENCED) {
       return NextResponse.json(
         { message: '予算・支出で使用されているため削除できません。' },
-        { status: 409 }
+        { status: 409 },
       );
     }
     console.error('カテゴリ削除エラー：', err);

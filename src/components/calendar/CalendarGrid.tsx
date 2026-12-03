@@ -1,7 +1,7 @@
-"use client";
+'use client';
 
-import type { DailyTotal } from "@/lib/calendarSummary";
-import { Wallet } from "lucide-react";
+import type { DailyTotal } from '@/lib/calendarSummary';
+import { Wallet } from 'lucide-react';
 
 type CalendarGridProps = {
   year: number;
@@ -53,19 +53,17 @@ export default function CalendarGrid({
     // ※空白部分に枠線が伸びないよう、外枠ではなく各マスに上・左の線を付けている
     <div className="grid grid-cols-7 lg:grid-rows-[auto_repeat(6,minmax(0,1fr))] lg:flex-1 lg:min-h-0">
       {/* 曜日 */}
-      {["日", "月", "火", "水", "木", "金", "土"].map(
-        (day, index) => (
-          <div
-            key={day}
-            className={`text-center py-2 font-bold border-t border-r border-b border-black
-              ${index === 0 ? "border-l text-red-500" : ""}
-              ${index === 6 ? "text-blue-500" : ""}
+      {['日', '月', '火', '水', '木', '金', '土'].map((day, index) => (
+        <div
+          key={day}
+          className={`text-center py-2 font-bold border-t border-r border-b border-black
+              ${index === 0 ? 'border-l text-red-500' : ''}
+              ${index === 6 ? 'text-blue-500' : ''}
             `}
-          >
-            {day}
-          </div>
-        )
-      )}
+        >
+          {day}
+        </div>
+      ))}
 
       {/* 日付 */}
       {weeks.map((week, weekIndex) =>
@@ -75,23 +73,20 @@ export default function CalendarGrid({
               <div
                 key={`${weekIndex}-${dayIndex}`}
                 className={`min-h-24 lg:min-h-0 p-2 border-r border-b ${
-                  dayIndex === 0 ? "border-l" : ""
+                  dayIndex === 0 ? 'border-l' : ''
                 }`}
               />
             );
           }
 
           // 日付をYYYY-MM-DD形式に変換
-          const dateKey = `${year}-${String(month).padStart(2, "0")}-${String(day).padStart(2, "0")}`;
+          const dateKey = `${year}-${String(month).padStart(2, '0')}-${String(day).padStart(2, '0')}`;
 
           // 祝日名
           const holidayName = holidays[dateKey];
 
           // 今日かどうか
-          const isToday =
-            year === todayYear &&
-            month === todayMonth &&
-            day === todayDate;
+          const isToday = year === todayYear && month === todayMonth && day === todayDate;
 
           // 選択中の日付かどうか
           const isSelected = selectedDate === dateKey;
@@ -107,16 +102,16 @@ export default function CalendarGrid({
               key={`${weekIndex}-${dayIndex}`}
               onClick={() => onSelectDate(dateKey)}
               className={`min-h-24 lg:min-h-0 overflow-hidden p-2 border-r border-b cursor-pointer hover:bg-gray-100
-                ${dayIndex === 0 ? "border-l" : ""}
-                ${isSelected ? "bg-blue-50 ring-2 ring-inset ring-blue-500" : ""}
+                ${dayIndex === 0 ? 'border-l' : ''}
+                ${isSelected ? 'bg-blue-50 ring-2 ring-inset ring-blue-500' : ''}
               `}
             >
               {/* 日付 */}
               <span
                 className={`
-                  ${isToday ? "bg-blue-600 text-white rounded-full w-7 h-7 flex items-center justify-center font-bold" : ""}
-                  ${!isToday && isRed ? "text-red-500" : ""}
-                  ${!isToday && dayIndex === 6 && !holidayName ? "text-blue-500" : ""}
+                  ${isToday ? 'bg-blue-600 text-white rounded-full w-7 h-7 flex items-center justify-center font-bold' : ''}
+                  ${!isToday && isRed ? 'text-red-500' : ''}
+                  ${!isToday && dayIndex === 6 && !holidayName ? 'text-blue-500' : ''}
                 `}
               >
                 {day}
@@ -125,27 +120,21 @@ export default function CalendarGrid({
               {/* 予算・支出 */}
               <div className="mt-1 text-xs space-y-0.5 text-right">
                 {dailyTotal?.budget > 0 && (
-                  <p className="text-blue-600">
-                    {dailyTotal.budget.toLocaleString()}円
-                  </p>
+                  <p className="text-blue-600">{dailyTotal.budget.toLocaleString()}円</p>
                 )}
 
                 {dailyTotal?.expense > 0 && (
                   <div className="flex items-center justify-end gap-1">
                     {/* 予備費からの支出がある日はアイコンを表示 */}
-                    {dailyTotal.hasReserveExpense && (
-                      <Wallet size={14} className="text-red-500" />
-                    )}
+                    {dailyTotal.hasReserveExpense && <Wallet size={14} className="text-red-500" />}
 
-                    <p className="text-red-500">
-                      {dailyTotal.expense.toLocaleString()}円
-                    </p>
+                    <p className="text-red-500">{dailyTotal.expense.toLocaleString()}円</p>
                   </div>
                 )}
               </div>
             </div>
           );
-        })
+        }),
       )}
     </div>
   );

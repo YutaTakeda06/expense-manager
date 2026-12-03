@@ -1,7 +1,7 @@
-"use client";
+'use client';
 
-import { useState } from "react";
-import SideMenu from "@/components/layout/SideMenu";
+import { useState } from 'react';
+import SideMenu from '@/components/layout/SideMenu';
 
 // サイドメニューとページ部分を並べる共通の枠
 export default function AppShell({ children }: { children: React.ReactNode }) {

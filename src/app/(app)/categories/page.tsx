@@ -1,4 +1,4 @@
-import CategoryManager from "@/components/category/CategoryManager";
+import CategoryManager from '@/components/category/CategoryManager';
 
 export default function CategoriesPage() {
   return (

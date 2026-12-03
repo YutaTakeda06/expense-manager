@@ -1,30 +1,21 @@
-"use client";
+'use client';
 
-import { useState } from "react";
-import CalendarGrid from "@/components/calendar/CalendarGrid";
-import BudgetExpenseSummary from "@/components/calendar/BudgetExpenseSummary";
-import DailyEntryList from "@/components/calendar/DailyEntryList";
-import EntryModal from "@/components/calendar/EntryModal";
-import ReserveBudgetModal from "@/components/calendar/ReserveBudgetModal";
+import { useState } from 'react';
+import CalendarGrid from '@/components/calendar/CalendarGrid';
+import BudgetExpenseSummary from '@/components/calendar/BudgetExpenseSummary';
+import DailyEntryList from '@/components/calendar/DailyEntryList';
+import EntryModal from '@/components/calendar/EntryModal';
+import ReserveBudgetModal from '@/components/calendar/ReserveBudgetModal';
 
-import DataLoadStatus from "@/components/common/DataLoadStatus";
-import { useFetchExpenseData } from "@/hooks/useFetchExpenseData";
-import { useHolidays } from "@/hooks/useHolidays";
-import { secondaryButtonStyle } from "@/lib/formStyles";
-import {
-  calcDailyTotals,
-  calcMonthlySummary,
-  toMonthKey,
-} from "@/lib/calendarSummary";
-import {
-  createEntry,
-  deleteEntry,
-  saveReserveBudget,
-  updateEntry,
-} from "@/lib/expenseApi";
-import type { Budget } from "@/types/budget";
-import type { Expense } from "@/types/expense";
-import type { EntryFormValues, EntryType } from "@/types/entry";
+import DataLoadStatus from '@/components/common/DataLoadStatus';
+import { useFetchExpenseData } from '@/hooks/useFetchExpenseData';
+import { useHolidays } from '@/hooks/useHolidays';
+import { secondaryButtonStyle } from '@/lib/formStyles';
+import { calcDailyTotals, calcMonthlySummary, toMonthKey } from '@/lib/calendarSummary';
+import { createEntry, deleteEntry, saveReserveBudget, updateEntry } from '@/lib/expenseApi';
+import type { Budget } from '@/types/budget';
+import type { Expense } from '@/types/expense';
+import type { EntryFormValues, EntryType } from '@/types/entry';
 
 // 予算・支出フォームの表示状態
 type EntryModalState = {
@@ -69,16 +60,12 @@ export default function Calendar() {
     budgetList,
     expenseList,
     currentMonth,
-    reserveBudgetValues[currentMonth] ?? 0
+    reserveBudgetValues[currentMonth] ?? 0,
   );
 
   // 選択した日付の予算・支出
-  const selectedBudgets = budgetList.filter(
-    (budget) => budget.date === selectedDate
-  );
-  const selectedExpenses = expenseList.filter(
-    (expense) => expense.date === selectedDate
-  );
+  const selectedBudgets = budgetList.filter((budget) => budget.date === selectedDate);
+  const selectedExpenses = expenseList.filter((expense) => expense.date === selectedDate);
 
   // 前月へ移動
   const handlePrevMonth = () => {
@@ -95,7 +82,7 @@ export default function Calendar() {
     try {
       await saveReserveBudget(currentMonth, amount);
     } catch (error) {
-      alert(error instanceof Error ? error.message : "保存に失敗しました。");
+      alert(error instanceof Error ? error.message : '保存に失敗しました。');
       return;
     }
 
@@ -124,23 +111,19 @@ export default function Calendar() {
         id = await createEntry(type, date, values);
       }
     } catch (error) {
-      alert(error instanceof Error ? error.message : "保存に失敗しました。");
+      alert(error instanceof Error ? error.message : '保存に失敗しました。');
       return;
     }
 
-    if (type === "budget") {
+    if (type === 'budget') {
       const budget: Budget = { id, date, amount, categoryId, memo };
       setBudgetList((prev) =>
-        editingItem
-          ? prev.map((item) => (item.id === id ? budget : item))
-          : [...prev, budget]
+        editingItem ? prev.map((item) => (item.id === id ? budget : item)) : [...prev, budget],
       );
     } else {
       const expense: Expense = { id, date, amount, categoryId, memo, budgetType };
       setExpenseList((prev) =>
-        editingItem
-          ? prev.map((item) => (item.id === id ? expense : item))
-          : [...prev, expense]
+        editingItem ? prev.map((item) => (item.id === id ? expense : item)) : [...prev, expense],
       );
     }
 
@@ -151,7 +134,7 @@ export default function Calendar() {
   const handleDeleteEntry = async () => {
     if (!entryModal?.editingItem) return;
 
-    if (!confirm("このデータを削除してもよろしいですか？")) {
+    if (!confirm('このデータを削除してもよろしいですか？')) {
       return;
     }
 
@@ -160,18 +143,14 @@ export default function Calendar() {
     try {
       await deleteEntry(type, editingItem.id);
     } catch (error) {
-      alert(error instanceof Error ? error.message : "削除に失敗しました。");
+      alert(error instanceof Error ? error.message : '削除に失敗しました。');
       return;
     }
 
-    if (type === "budget") {
-      setBudgetList((prev) =>
-        prev.filter((budget) => budget.id !== editingItem.id)
-      );
+    if (type === 'budget') {
+      setBudgetList((prev) => prev.filter((budget) => budget.id !== editingItem.id));
     } else {
-      setExpenseList((prev) =>
-        prev.filter((expense) => expense.id !== editingItem.id)
-      );
+      setExpenseList((prev) => prev.filter((expense) => expense.id !== editingItem.id));
     }
 
     setEntryModal(null);
@@ -186,7 +165,6 @@ export default function Calendar() {
     // lg以上：左に月間合計・カレンダー、右に明細の2列（画面の高さに収める）
     // lg未満：従来どおり縦に並べてスクロール
     <div className="w-full h-full flex flex-col gap-6 lg:flex-row">
-
       {/* 予備費の設定フォーム */}
       {isReserveModalOpen && (
         <ReserveBudgetModal
@@ -213,7 +191,6 @@ export default function Calendar() {
 
       {/* 左列：月間合計・年月切り替え・カレンダー */}
       <div className="flex flex-col min-w-0 lg:flex-1 lg:min-h-0">
-
         {/* 月間合計 */}
         <BudgetExpenseSummary
           summary={monthlySummary}
@@ -222,10 +199,7 @@ export default function Calendar() {
 
         {/* 年月・月切り替え */}
         <div className="flex items-center justify-between mb-4">
-          <button
-            onClick={handlePrevMonth}
-            className={secondaryButtonStyle}
-          >
+          <button onClick={handlePrevMonth} className={secondaryButtonStyle}>
             前月
           </button>
 
@@ -233,10 +207,7 @@ export default function Calendar() {
             {year}年{month}月
           </h2>
 
-          <button
-            onClick={handleNextMonth}
-            className={secondaryButtonStyle}
-          >
+          <button onClick={handleNextMonth} className={secondaryButtonStyle}>
             翌月
           </button>
         </div>
@@ -260,9 +231,7 @@ export default function Calendar() {
           selectedExpenses={selectedExpenses}
           categories={categories}
           onOpenEntryModal={(type) => setEntryModal({ type, editingItem: null })}
-          onOpenEditModal={(type, item) =>
-            setEntryModal({ type, editingItem: item })
-          }
+          onOpenEditModal={(type, item) => setEntryModal({ type, editingItem: item })}
         />
       </div>
     </div>

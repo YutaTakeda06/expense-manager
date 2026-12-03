@@ -5,13 +5,15 @@ export default async function AccountPage({ searchParams }: PageProps<'/account'
   const query = await searchParams;
 
   // メニュー項目の共通スタイル
-  const menuItemStyle = "w-full flex items-center p-4 border border-gray-300 rounded-lg shadow-lg hover:ring-2 hover:ring-blue-200 hover:shadow-xl hover:bg-gray-100";
+  const menuItemStyle =
+    'w-full flex items-center p-4 border border-gray-300 rounded-lg shadow-lg hover:ring-2 hover:ring-blue-200 hover:shadow-xl hover:bg-gray-100';
 
   // クエリパラメータに応じたメッセージを設定
-  const message =
-    query.edited ? '会員情報を編集しました。' :
-    query['password-changed'] ? 'パスワードを変更しました。' :
-    null;
+  const message = query.edited
+    ? '会員情報を編集しました。'
+    : query['password-changed']
+      ? 'パスワードを変更しました。'
+      : null;
 
   return (
     <>

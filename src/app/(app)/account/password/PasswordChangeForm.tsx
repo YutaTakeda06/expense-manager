@@ -34,16 +34,19 @@ export default function PasswordChangeForm() {
       return;
     }
 
-    try { // パスワード変更APIにPUTリクエストを送信
+    try {
+      // パスワード変更APIにPUTリクエストを送信
       const res = await fetch('/api/users/password', {
         method: 'PUT',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ oldPassword, newPassword }),
       });
 
-      if (res.ok) { // 変更成功時はマイページへ
+      if (res.ok) {
+        // 変更成功時はマイページへ
         router.push('/account?password-changed=1');
-      } else { // 変更失敗時はエラー情報を表示
+      } else {
+        // 変更失敗時はエラー情報を表示
         const data = await res.json();
         setErrorMessage(data.message || 'パスワード変更に失敗しました。');
       }
@@ -54,24 +57,46 @@ export default function PasswordChangeForm() {
 
   return (
     <>
-      {errorMessage && (
-        <p className="text-red-600 text-center mb-4">{errorMessage}</p>
-      )}
+      {errorMessage && <p className="text-red-600 text-center mb-4">{errorMessage}</p>}
 
       <form onSubmit={handleSubmit} className={formCardStyle}>
         <div className={fieldStyle}>
-          <label className={labelStyle} htmlFor="oldPassword">現在のパスワード</label>
-          <input type="password" id="oldPassword" name="oldPassword" required className={inputStyle} />
+          <label className={labelStyle} htmlFor="oldPassword">
+            現在のパスワード
+          </label>
+          <input
+            type="password"
+            id="oldPassword"
+            name="oldPassword"
+            required
+            className={inputStyle}
+          />
         </div>
 
         <div className={fieldStyle}>
-          <label className={labelStyle} htmlFor="newPassword">新しいパスワード</label>
-          <input type="password" id="newPassword" name="newPassword" required className={inputStyle} />
+          <label className={labelStyle} htmlFor="newPassword">
+            新しいパスワード
+          </label>
+          <input
+            type="password"
+            id="newPassword"
+            name="newPassword"
+            required
+            className={inputStyle}
+          />
         </div>
 
         <div className={fieldStyle}>
-          <label className={labelStyle} htmlFor="confirmPassword">新しいパスワード（確認用）</label>
-          <input type="password" id="confirmPassword" name="confirmPassword" required className={inputStyle} />
+          <label className={labelStyle} htmlFor="confirmPassword">
+            新しいパスワード（確認用）
+          </label>
+          <input
+            type="password"
+            id="confirmPassword"
+            name="confirmPassword"
+            required
+            className={inputStyle}
+          />
         </div>
 
         <button type="submit" className={`w-full mt-2 ${primaryButtonStyle}`}>

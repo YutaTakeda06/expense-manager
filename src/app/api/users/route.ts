@@ -1,6 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { executeQuery } from '@/lib/db'; // DB共通モジュール
-import { getAuthUser, type AuthUser, AUTH_TOKEN } from '@/lib/auth';
+import { getAuthUser, setAuthCookie, type AuthUser } from '@/lib/auth';
 import { generateToken } from '@/lib/jwt';
 import bcrypt from 'bcrypt';
 
@@ -18,31 +18,43 @@ export async function POST(request: NextRequest) {
     // メールアドレスの入力形式チェック（使える記号は.と@のみとする）
     const emailPattern = /^[a-zA-Z0-9.]+@[a-zA-Z0-9.]+$/;
     if (!emailPattern.test(email)) {
-      return NextResponse.json({ message: '正しいメールアドレスの形式で入力してください。' }, { status: 400 });
+      return NextResponse.json(
+        { message: '正しいメールアドレスの形式で入力してください。' },
+        { status: 400 },
+      );
     }
 
     // メールアドレスの重複チェック
     const existingUser = await executeQuery<{ count: number }>(
       'SELECT COUNT(*) AS count FROM users WHERE email = ?',
-      [email]
+      [email],
     );
-    if (existingUser[0]?.count > 0) { // 同じメールアドレスの登録あり
-      return NextResponse.json({ message: 'このメールアドレスは既に登録されています。' }, { status: 400 });
+    if (existingUser[0]?.count > 0) {
+      // 同じメールアドレスの登録あり
+      return NextResponse.json(
+        { message: 'このメールアドレスは既に登録されています。' },
+        { status: 400 },
+      );
     }
 
     // パスワードの文字数チェック
     if (password.length < 8) {
-      return NextResponse.json({ message: 'パスワードは8文字以上で入力してください。' }, { status: 400 });
+      return NextResponse.json(
+        { message: 'パスワードは8文字以上で入力してください。' },
+        { status: 400 },
+      );
     }
 
     // パスワードをハッシュ化
     const hashed = await bcrypt.hash(password, 10);
 
     // ユーザー情報をusersテーブルに追加
-    await executeQuery(`
+    await executeQuery(
+      `
       INSERT INTO users (name, email, password, enabled)
       VALUES (?, ?, ?, true);
-      `, [name, email, hashed]
+      `,
+      [name, email, hashed],
     );
 
     return NextResponse.json({ message: '会員登録が完了しました。' });
@@ -71,44 +83,40 @@ export async function PUT(request: NextRequest) {
     // メールアドレスの入力形式チェック（使える記号は.と@のみとする）
     const emailPattern = /^[a-zA-Z0-9.]+@[a-zA-Z0-9.]+$/;
     if (!emailPattern.test(email)) {
-      return NextResponse.json({ message: '正しいメールアドレスの形式で入力してください。' }, { status: 400 });
+      return NextResponse.json(
+        { message: '正しいメールアドレスの形式で入力してください。' },
+        { status: 400 },
+      );
     }
 
     // メールアドレスの重複チェック（自分自身は除外）
     const existingUser = await executeQuery<{ count: number }>(
       'SELECT COUNT(*) AS count FROM users WHERE email = ? AND id != ?',
-      [email, user.userId]
+      [email, user.userId],
     );
     if (existingUser[0]?.count > 0) {
-      return NextResponse.json({ message: 'このメールアドレスは既に使用されています。' }, { status: 400 });
+      return NextResponse.json(
+        { message: 'このメールアドレスは既に使用されています。' },
+        { status: 400 },
+      );
     }
 
     // ユーザー情報を更新
-    await executeQuery(
-      'UPDATE users SET name = ?, email = ? WHERE id = ?;',
-      [name, email, user.userId]
-    );
+    await executeQuery('UPDATE users SET name = ?, email = ? WHERE id = ?;', [
+      name,
+      email,
+      user.userId,
+    ]);
 
     // 更新後のユーザー情報でJWTトークンを再発行
     const newToken = await generateToken({
       userId: user.userId,
       name,
-      email
+      email,
     });
 
     const response = NextResponse.json({ message: '会員情報を編集しました。' });
-    // レスポンスのクッキー設定
-    response.cookies.set({
-      name: AUTH_TOKEN,
-      value: newToken,
-      httpOnly: true, // JavaScriptからのアクセスを禁止（XSS対策）
-      // secureは本番環境のみtrueにする
-      secure: process.env.NODE_ENV === 'production', // 暗号化されたHTTPSでのみ送信（盗聴リスク低減）
-      sameSite: 'strict', // 別サイトからのリクエスト時にクッキーを送信しない（CSRF対策）
-      // maxAgeは秒単位
-      maxAge: 60 * 60, // 有効期限（1時間）
-      path: '/', // 全てのパスでクッキーを利用可能にする
-    });
+    setAuthCookie(response, newToken);
 
     return response; // クッキーを設定したレスポンスを返す
   } catch (err) {

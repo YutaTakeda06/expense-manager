@@ -11,9 +11,7 @@ export type EntryInput = {
 };
 
 // チェック結果（OK なら値、NG ならエラーメッセージ）
-type ParseResult =
-  | { ok: true; input: EntryInput }
-  | { ok: false; message: string };
+type ParseResult = { ok: true; input: EntryInput } | { ok: false; message: string };
 
 // 予算・支出の追加・更新リクエストの中身をチェックする
 // ※カテゴリは「ログイン中のユーザーのカテゴリか」まで DB で確認する
@@ -48,7 +46,7 @@ export async function parseEntryInput(body: unknown, userId: number): Promise<Pa
 
     const categories = await executeQuery<{ id: number }>(
       'SELECT id FROM categories WHERE id = ? AND user_id = ?',
-      [categoryId, userId]
+      [categoryId, userId],
     );
     if (categories.length === 0) {
       return { ok: false, message: 'カテゴリが見つかりません。' };

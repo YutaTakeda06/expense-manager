@@ -1,45 +1,35 @@
-"use client";
+'use client';
 
-import { useState } from "react";
-import DataLoadStatus from "@/components/common/DataLoadStatus";
-import { useFetchExpenseData } from "@/hooks/useFetchExpenseData";
-import { CATEGORY_NAME_MAX_LENGTH } from "@/lib/categoryRequest";
-import { inputStyle, primaryButtonStyle } from "@/lib/formStyles";
-import {
-  createCategory,
-  deleteCategory,
-  updateCategory,
-} from "@/lib/expenseApi";
+import { useState } from 'react';
+import DataLoadStatus from '@/components/common/DataLoadStatus';
+import { useFetchExpenseData } from '@/hooks/useFetchExpenseData';
+import { CATEGORY_NAME_MAX_LENGTH } from '@/lib/categoryRequest';
+import { inputStyle, primaryButtonStyle } from '@/lib/formStyles';
+import { createCategory, deleteCategory, updateCategory } from '@/lib/expenseApi';
 
 export default function CategoryManager() {
-  const {
-    isLoading,
-    loadError,
-    categories,
-    setCategories,
-    budgetList,
-    expenseList,
-  } = useFetchExpenseData();
+  const { isLoading, loadError, categories, setCategories, budgetList, expenseList } =
+    useFetchExpenseData();
 
   // 追加フォームの入力値
-  const [newName, setNewName] = useState("");
+  const [newName, setNewName] = useState('');
   // 編集中のカテゴリID（nullの場合は編集していない）
   const [editingId, setEditingId] = useState<number | null>(null);
   // 編集フォームの入力値
-  const [editingName, setEditingName] = useState("");
+  const [editingName, setEditingName] = useState('');
 
   // カテゴリ名の入力チェック（問題があればエラーメッセージを返す）
   const validateName = (name: string, ignoreId?: number) => {
-    if (name === "") {
-      return "カテゴリ名を入力してください。";
+    if (name === '') {
+      return 'カテゴリ名を入力してください。';
     }
 
     const isDuplicate = categories.some(
-      (category) => category.categoryName === name && category.id !== ignoreId
+      (category) => category.categoryName === name && category.id !== ignoreId,
     );
 
     if (isDuplicate) {
-      return "同じ名前のカテゴリが既に存在します。";
+      return '同じ名前のカテゴリが既に存在します。';
     }
 
     return null;
@@ -60,7 +50,7 @@ export default function CategoryManager() {
       await apiCall();
       return true;
     } catch (error) {
-      alert(error instanceof Error ? error.message : "保存に失敗しました。");
+      alert(error instanceof Error ? error.message : '保存に失敗しました。');
       return false;
     } finally {
       setIsSubmitting(false);
@@ -84,7 +74,7 @@ export default function CategoryManager() {
     if (!ok) return;
 
     setCategories((prev) => [...prev, { id: newId, categoryName: name }]);
-    setNewName("");
+    setNewName('');
   };
 
   // 編集を開始
@@ -96,7 +86,7 @@ export default function CategoryManager() {
   // 編集をキャンセル
   const handleCancelEdit = () => {
     setEditingId(null);
-    setEditingName("");
+    setEditingName('');
   };
 
   // 編集内容を保存（DB に保存してから画面に反映）
@@ -116,10 +106,8 @@ export default function CategoryManager() {
 
     setCategories((prev) =>
       prev.map((category) =>
-        category.id === editingId
-          ? { ...category, categoryName: name }
-          : category
-      )
+        category.id === editingId ? { ...category, categoryName: name } : category,
+      ),
     );
     handleCancelEdit();
   };
@@ -130,9 +118,7 @@ export default function CategoryManager() {
 
     // 使用中のカテゴリは削除できないようにする
     if (usageCount > 0) {
-      alert(
-        `「${name}」は予算・支出で ${usageCount} 件使用されているため削除できません。`
-      );
+      alert(`「${name}」は予算・支出で ${usageCount} 件使用されているため削除できません。`);
       return;
     }
 
@@ -176,11 +162,7 @@ export default function CategoryManager() {
           placeholder="新しいカテゴリ名を入力してください"
         />
 
-        <button
-          type="submit"
-          disabled={isSubmitting}
-          className={primaryButtonStyle}
-        >
+        <button type="submit" disabled={isSubmitting} className={primaryButtonStyle}>
           追加する
         </button>
       </form>
@@ -192,10 +174,7 @@ export default function CategoryManager() {
             const usageCount = getUsageCount(category.id);
 
             return (
-              <li
-                key={category.id}
-                className="flex items-center gap-2 p-3"
-              >
+              <li key={category.id} className="flex items-center gap-2 p-3">
                 {editingId === category.id ? (
                   // 編集中
                   <form
@@ -235,15 +214,11 @@ export default function CategoryManager() {
                   <>
                     <span className="flex-1">{category.categoryName}</span>
 
-                    <span className="text-sm text-gray-400">
-                      使用中 {usageCount} 件
-                    </span>
+                    <span className="text-sm text-gray-400">使用中 {usageCount} 件</span>
 
                     <button
                       type="button"
-                      onClick={() =>
-                        handleStartEdit(category.id, category.categoryName)
-                      }
+                      onClick={() => handleStartEdit(category.id, category.categoryName)}
                       className="px-3 py-1 text-blue-600 border border-blue-600 rounded-lg hover:bg-blue-50"
                     >
                       編集
@@ -251,9 +226,7 @@ export default function CategoryManager() {
 
                     <button
                       type="button"
-                      onClick={() =>
-                        handleDelete(category.id, category.categoryName)
-                      }
+                      onClick={() => handleDelete(category.id, category.categoryName)}
                       disabled={isSubmitting}
                       className="px-3 py-1 text-red-600 border border-red-600 rounded-lg hover:bg-red-50 disabled:opacity-50"
                     >
@@ -266,9 +239,7 @@ export default function CategoryManager() {
           })}
         </ul>
       ) : (
-        <p className="text-sm text-gray-400">
-          カテゴリが登録されていません。
-        </p>
+        <p className="text-sm text-gray-400">カテゴリが登録されていません。</p>
       )}
     </div>
   );

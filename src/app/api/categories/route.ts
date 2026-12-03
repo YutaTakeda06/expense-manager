@@ -18,7 +18,7 @@ export async function GET() {
     // DBから予算カテゴリデータを取得（登録順。user_id は返さない）
     const categories = await executeQuery(
       'SELECT id, category_name FROM categories WHERE user_id = ? ORDER BY id;',
-      [user.userId]
+      [user.userId],
     );
     return NextResponse.json(categories);
   } catch (err) {
@@ -44,7 +44,7 @@ export async function POST(request: NextRequest) {
     // カテゴリを追加（user_id はログイン中のユーザー）
     const { insertId } = await executeMutation(
       'INSERT INTO categories (user_id, category_name) VALUES (?, ?);',
-      [user.userId, result.name]
+      [user.userId, result.name],
     );
 
     // 追加したカテゴリのIDを返す
@@ -52,7 +52,10 @@ export async function POST(request: NextRequest) {
   } catch (err) {
     // 同じ名前のカテゴリがすでにある（UNIQUE 制約違反）
     if (getMysqlErrno(err) === MYSQL_ERROR_DUPLICATE_ENTRY) {
-      return NextResponse.json({ message: '同じ名前のカテゴリが既に存在します。' }, { status: 409 });
+      return NextResponse.json(
+        { message: '同じ名前のカテゴリが既に存在します。' },
+        { status: 409 },
+      );
     }
     console.error('カテゴリ追加エラー：', err);
     return NextResponse.json({ message: 'サーバーエラーが発生しました。' }, { status: 500 });

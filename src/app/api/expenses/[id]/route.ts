@@ -26,7 +26,7 @@ export async function PUT(request: NextRequest, ctx: RouteContext<'/api/expenses
     // 自分の支出だけ更新できるよう user_id でも絞り込む
     const { affectedRows } = await executeMutation(
       'UPDATE expenses SET date = ?, amount = ?, category_id = ?, memo = ?, budget_type = ? WHERE id = ? AND user_id = ?;',
-      [date, amount, categoryId, memo, budgetType, id, user.userId]
+      [date, amount, categoryId, memo, budgetType, id, user.userId],
     );
     if (affectedRows === 0) {
       return NextResponse.json({ message: '支出が見つかりません。' }, { status: 404 });
@@ -55,7 +55,7 @@ export async function DELETE(_request: NextRequest, ctx: RouteContext<'/api/expe
     // 自分の支出だけ削除できるよう user_id でも絞り込む
     const { affectedRows } = await executeMutation(
       'DELETE FROM expenses WHERE id = ? AND user_id = ?;',
-      [id, user.userId]
+      [id, user.userId],
     );
     if (affectedRows === 0) {
       return NextResponse.json({ message: '支出が見つかりません。' }, { status: 404 });

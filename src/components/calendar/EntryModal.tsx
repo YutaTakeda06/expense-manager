@@ -1,18 +1,18 @@
-"use client";
+'use client';
 
-import { useState } from "react";
-import Modal from "@/components/common/Modal";
+import { useState } from 'react';
+import Modal from '@/components/common/Modal';
 import {
   dangerButtonStyle,
   inputStyle,
   labelStyle,
   primaryButtonStyle,
   secondaryButtonStyle,
-} from "@/lib/formStyles";
-import type { Budget } from "@/types/budget";
-import type { Category } from "@/types/category";
-import type { Expense } from "@/types/expense";
-import type { BudgetType, EntryFormValues, EntryType } from "@/types/entry";
+} from '@/lib/formStyles';
+import type { Budget } from '@/types/budget';
+import type { Category } from '@/types/category';
+import type { Expense } from '@/types/expense';
+import type { BudgetType, EntryFormValues, EntryType } from '@/types/entry';
 
 type EntryModalProps = {
   entryType: EntryType;
@@ -40,16 +40,12 @@ export default function EntryModal({
 
   // 入力フォームの値（編集時は編集対象の値で初期化）
   const [categoryId, setCategoryId] = useState(
-    editingItem?.categoryId != null ? String(editingItem.categoryId) : ""
+    editingItem?.categoryId != null ? String(editingItem.categoryId) : '',
   );
-  const [amount, setAmount] = useState(
-    editingItem ? String(editingItem.amount) : ""
-  );
-  const [memo, setMemo] = useState(editingItem?.memo ?? "");
+  const [amount, setAmount] = useState(editingItem ? String(editingItem.amount) : '');
+  const [memo, setMemo] = useState(editingItem?.memo ?? '');
   const [budgetType, setBudgetType] = useState<BudgetType>(
-    editingItem && "budgetType" in editingItem
-      ? editingItem.budgetType
-      : "normal"
+    editingItem && 'budgetType' in editingItem ? editingItem.budgetType : 'normal',
   );
 
   // 保存・削除の処理中か（二重送信を防ぐ）
@@ -60,8 +56,8 @@ export default function EntryModal({
     const amountValue = Number(amount);
 
     // 入力チェック（金額は1円以上の整数）
-    if (amount.trim() === "" || !Number.isInteger(amountValue) || amountValue <= 0) {
-      alert("1円以上の整数で金額を入力してください。");
+    if (amount.trim() === '' || !Number.isInteger(amountValue) || amountValue <= 0) {
+      alert('1円以上の整数で金額を入力してください。');
       return;
     }
 
@@ -69,7 +65,7 @@ export default function EntryModal({
     try {
       await onSave({
         // カテゴリ（予算・支出とも任意。未選択なら null）
-        categoryId: categoryId === "" ? null : Number(categoryId),
+        categoryId: categoryId === '' ? null : Number(categoryId),
         amount: amountValue,
         memo: memo.trim(),
         budgetType,
@@ -89,17 +85,15 @@ export default function EntryModal({
     }
   };
 
-  const typeLabel = entryType === "budget" ? "予算" : "支出";
+  const typeLabel = entryType === 'budget' ? '予算' : '支出';
 
   return (
-    <Modal title={`${typeLabel}の${isEditing ? "編集" : "追加"}`}>
+    <Modal title={`${typeLabel}の${isEditing ? '編集' : '追加'}`}>
       <p className="text-base mb-4">{date}</p>
 
       {/* カテゴリ */}
       <div className="mb-4">
-        <label className={labelStyle}>
-          カテゴリ（任意）
-        </label>
+        <label className={labelStyle}>カテゴリ（任意）</label>
 
         <select
           value={categoryId}
@@ -131,7 +125,7 @@ export default function EntryModal({
       </div>
 
       {/* 支出の場合のみ表示 */}
-      {entryType === "expense" && (
+      {entryType === 'expense' && (
         <div className="mb-4">
           <label className={labelStyle}>支出元</label>
 
@@ -174,11 +168,7 @@ export default function EntryModal({
         )}
 
         <div className="flex gap-2 ml-auto">
-          <button
-            type="button"
-            onClick={onClose}
-            className={secondaryButtonStyle}
-          >
+          <button type="button" onClick={onClose} className={secondaryButtonStyle}>
             キャンセル
           </button>
 
@@ -188,7 +178,7 @@ export default function EntryModal({
             disabled={isSubmitting}
             className={primaryButtonStyle}
           >
-            {isSubmitting ? "保存中..." : isEditing ? "更新する" : "追加する"}
+            {isSubmitting ? '保存中...' : isEditing ? '更新する' : '追加する'}
           </button>
         </div>
       </div>

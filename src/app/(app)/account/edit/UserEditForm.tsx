@@ -28,16 +28,19 @@ export default function UserEditForm({ initialValues }: Props) {
       return;
     }
 
-    try { // 会員編集APIにPUTリクエストを送信
+    try {
+      // 会員編集APIにPUTリクエストを送信
       const res = await fetch('/api/users', {
         method: 'PUT',
         body: JSON.stringify({ name, email }),
-        headers: { 'Content-Type': 'application/json' }
+        headers: { 'Content-Type': 'application/json' },
       });
 
-      if (res.ok) { // 更新成功時はマイページへ
+      if (res.ok) {
+        // 更新成功時はマイページへ
         router.push('/account?edited=1');
-      } else { // 更新失敗時はエラー情報を表示
+      } else {
+        // 更新失敗時はエラー情報を表示
         const data = await res.json();
         setErrorMessage(data.message || '更新に失敗しました。');
       }
@@ -48,14 +51,8 @@ export default function UserEditForm({ initialValues }: Props) {
 
   return (
     <>
-      {errorMessage && (
-        <p className="text-red-600 text-center mb-4">{errorMessage}</p>
-      )}
-      <UserForm
-        onSubmit={handleSubmit}
-        initialValues={initialValues}
-        submitLabel="更新"
-      />
+      {errorMessage && <p className="text-red-600 text-center mb-4">{errorMessage}</p>}
+      <UserForm onSubmit={handleSubmit} initialValues={initialValues} submitLabel="更新" />
     </>
   );
 }

@@ -16,9 +16,9 @@ export function getMysqlErrno(err: unknown): number | null {
 }
 
 // カテゴリ追加・更新リクエストのカテゴリ名をチェックする
-export function parseCategoryName(body: unknown):
-  | { ok: true; name: string }
-  | { ok: false; message: string } {
+export function parseCategoryName(
+  body: unknown,
+): { ok: true; name: string } | { ok: false; message: string } {
   const { categoryName } = (body ?? {}) as Record<string, unknown>;
 
   const name = typeof categoryName === 'string' ? categoryName.trim() : '';
@@ -26,7 +26,10 @@ export function parseCategoryName(body: unknown):
     return { ok: false, message: 'カテゴリ名を入力してください。' };
   }
   if (name.length > CATEGORY_NAME_MAX_LENGTH) {
-    return { ok: false, message: `カテゴリ名は${CATEGORY_NAME_MAX_LENGTH}文字以内で入力してください。` };
+    return {
+      ok: false,
+      message: `カテゴリ名は${CATEGORY_NAME_MAX_LENGTH}文字以内で入力してください。`,
+    };
   }
 
   return { ok: true, name };

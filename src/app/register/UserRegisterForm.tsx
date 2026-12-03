@@ -30,16 +30,19 @@ export default function UserRegisterForm() {
       return;
     }
 
-    try { // 会員登録APIにPOSTリクエストを送信
+    try {
+      // 会員登録APIにPOSTリクエストを送信
       const res = await fetch('/api/users', {
         method: 'POST',
         body: JSON.stringify({ name, email, password }),
-        headers: { 'Content-Type': 'application/json' }
+        headers: { 'Content-Type': 'application/json' },
       });
 
-      if (res.ok) { // 登録成功時はカレンダーページへ遷移
+      if (res.ok) {
+        // 登録成功時はカレンダーページへ遷移
         router.push('/calendar');
-      } else { // 登録失敗時はエラー情報を表示
+      } else {
+        // 登録失敗時はエラー情報を表示
         const data = await res.json();
         setErrorMessage(data.message || '登録に失敗しました。');
       }
@@ -50,14 +53,8 @@ export default function UserRegisterForm() {
 
   return (
     <>
-      {errorMessage && (
-        <p className="text-red-600 text-center mb-4">{errorMessage}</p>
-      )}
-      <UserForm
-        onSubmit={handleSubmit}
-        withPassword={true}
-        submitLabel="登録"
-      />
+      {errorMessage && <p className="text-red-600 text-center mb-4">{errorMessage}</p>}
+      <UserForm onSubmit={handleSubmit} withPassword={true} submitLabel="登録" />
     </>
   );
 }

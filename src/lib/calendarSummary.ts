@@ -1,5 +1,5 @@
-import type { Budget } from "@/types/budget";
-import type { Expense } from "@/types/expense";
+import type { Budget } from '@/types/budget';
+import type { Expense } from '@/types/expense';
 
 // 1日分の集計結果
 export type DailyTotal = {
@@ -22,7 +22,7 @@ export type MonthlySummary = {
 
 // 年・月を「YYYY-MM」形式にする
 export function toMonthKey(year: number, month: number) {
-  return `${year}-${String(month).padStart(2, "0")}`;
+  return `${year}-${String(month).padStart(2, '0')}`;
 }
 
 // 日付（YYYY-MM-DD）ごとに予算・支出を集計する
@@ -43,7 +43,7 @@ export function calcDailyTotals(budgets: Budget[], expenses: Expense[]) {
     const total = getTotal(expense.date);
     total.expense += expense.amount;
 
-    if (expense.budgetType === "reserve") {
+    if (expense.budgetType === 'reserve') {
       total.hasReserveExpense = true;
     }
   });
@@ -56,26 +56,18 @@ export function calcMonthlySummary(
   budgets: Budget[],
   expenses: Expense[],
   monthKey: string,
-  reserveBudget: number
+  reserveBudget: number,
 ): MonthlySummary {
   // 金額の合計
   const sum = (items: { amount: number }[]) =>
     items.reduce((total, item) => total + item.amount, 0);
 
-  const monthBudgets = budgets.filter((budget) =>
-    budget.date.startsWith(monthKey)
-  );
-  const monthExpenses = expenses.filter((expense) =>
-    expense.date.startsWith(monthKey)
-  );
+  const monthBudgets = budgets.filter((budget) => budget.date.startsWith(monthKey));
+  const monthExpenses = expenses.filter((expense) => expense.date.startsWith(monthKey));
 
   const budget = sum(monthBudgets);
-  const normalExpense = sum(
-    monthExpenses.filter((expense) => expense.budgetType === "normal")
-  );
-  const reserveExpense = sum(
-    monthExpenses.filter((expense) => expense.budgetType === "reserve")
-  );
+  const normalExpense = sum(monthExpenses.filter((expense) => expense.budgetType === 'normal'));
+  const reserveExpense = sum(monthExpenses.filter((expense) => expense.budgetType === 'reserve'));
 
   return {
     budget,

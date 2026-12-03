@@ -32,17 +32,20 @@ export default function LoginForm() {
       return;
     }
 
-    try { // ログインAPIにPOSTリクエストを送信
+    try {
+      // ログインAPIにPOSTリクエストを送信
       const res = await fetch('/api/auth/login', {
         method: 'POST',
         body: JSON.stringify({ email, password }),
-        headers: { 'Content-Type': 'application/json' }
+        headers: { 'Content-Type': 'application/json' },
       });
 
-      if (res.ok) { // ログイン成功時はカレンダーページへ遷移
+      if (res.ok) {
+        // ログイン成功時はカレンダーページへ遷移
         router.push('/calendar');
         router.refresh(); // ヘッダー更新のためWebページを再読み込み
-      } else { // ログイン失敗時はエラー情報を表示
+      } else {
+        // ログイン失敗時はエラー情報を表示
         const data = await res.json();
         setErrorMessage(data.message || 'ログインに失敗しました。');
       }
@@ -53,22 +56,20 @@ export default function LoginForm() {
 
   return (
     <>
-      {errorMessage && (
-        <p className="text-red-600 text-center mb-4">{errorMessage}</p>
-      )}
+      {errorMessage && <p className="text-red-600 text-center mb-4">{errorMessage}</p>}
       <form onSubmit={handleSubmit} className={formCardStyle}>
         <div className={fieldStyle}>
-          <label className={labelStyle} htmlFor="email">メールアドレス</label>
-          <input type="email" id="email" name="email" required
-            className={inputStyle}
-          />
+          <label className={labelStyle} htmlFor="email">
+            メールアドレス
+          </label>
+          <input type="email" id="email" name="email" required className={inputStyle} />
         </div>
 
         <div className={fieldStyle}>
-          <label className={labelStyle} htmlFor="password">パスワード</label>
-          <input type="password" id="password" name="password" required
-            className={inputStyle}
-          />
+          <label className={labelStyle} htmlFor="password">
+            パスワード
+          </label>
+          <input type="password" id="password" name="password" required className={inputStyle} />
         </div>
 
         <button type="submit" className={`w-full mt-2 ${primaryButtonStyle}`}>
