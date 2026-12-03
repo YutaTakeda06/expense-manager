@@ -1,19 +1,16 @@
-'use client'; // クライアント（ブラウザ）側で動作
-
 import Link from 'next/link';
-import { useSearchParams } from 'next/navigation';
 
 // マイページ
-export default function AccountPage() {
-  const searchParams = useSearchParams();
+export default async function AccountPage({ searchParams }: PageProps<'/account'>) {
+  const query = await searchParams;
 
   // メニュー項目の共通スタイル
   const menuItemStyle = "w-full flex items-center p-4 border border-gray-300 rounded shadow-lg hover:ring-2 hover:ring-indigo-200 hover:shadow-xl hover:bg-gray-100";
 
   // クエリパラメータに応じたメッセージを設定
   const message =
-    searchParams.get('edited') ? '会員情報を編集しました。' :
-    searchParams.get('password-changed') ? 'パスワードを変更しました。' :
+    query.edited ? '会員情報を編集しました。' :
+    query['password-changed'] ? 'パスワードを変更しました。' :
     null;
 
   return (
