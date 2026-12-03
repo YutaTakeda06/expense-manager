@@ -7,8 +7,7 @@ export default function AuthLayout({ children }: LayoutProps<'/'>) {
     <main className="flex flex-1 items-center justify-center bg-linear-to-br from-blue-50 via-white to-indigo-50 px-4 py-12">
       <div className="w-full max-w-md">
         <div className="mb-6 flex items-center justify-center gap-2">
-          <Wallet size={28} className="text-blue-600" />
-          <span className="text-2xl font-bold text-gray-900">家計簿</span>
+          <span className="text-2xl font-bold text-gray-900">予算家計簿</span>
         </div>
         {children}
       </div>
