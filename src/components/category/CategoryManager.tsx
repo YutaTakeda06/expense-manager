@@ -4,6 +4,7 @@ import { useState } from "react";
 import DataLoadStatus from "@/components/common/DataLoadStatus";
 import { useFetchExpenseData } from "@/hooks/useFetchExpenseData";
 import { CATEGORY_NAME_MAX_LENGTH } from "@/lib/categoryRequest";
+import { inputStyle, primaryButtonStyle } from "@/lib/formStyles";
 import {
   createCategory,
   deleteCategory,
@@ -170,7 +171,7 @@ export default function CategoryManager() {
           type="text"
           value={newName}
           onChange={(e) => setNewName(e.target.value)}
-          className="flex-1 border rounded-lg p-3"
+          className={`flex-1 ${inputStyle}`}
           maxLength={CATEGORY_NAME_MAX_LENGTH}
           placeholder="新しいカテゴリ名を入力してください"
         />
@@ -178,7 +179,7 @@ export default function CategoryManager() {
         <button
           type="submit"
           disabled={isSubmitting}
-          className="px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 disabled:opacity-50"
+          className={primaryButtonStyle}
         >
           追加する
         </button>

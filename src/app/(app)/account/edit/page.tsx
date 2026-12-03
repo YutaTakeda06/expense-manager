@@ -1,4 +1,5 @@
 import Link from 'next/link';
+import { linkStyle } from '@/lib/formStyles';
 import { getAuthUser } from '@/lib/auth';
 import UserEditForm from '@/app/(app)/account/edit/UserEditForm';
 
@@ -13,7 +14,7 @@ export default async function UserEditPage() {
   return (
     <main className="max-w-md mx-auto py-10">
       <div className="my-4">
-        <Link href="/account" className="text-indigo-600 hover:underline">
+        <Link href="/account" className={linkStyle}>
           ← マイページに戻る
         </Link>
       </div>

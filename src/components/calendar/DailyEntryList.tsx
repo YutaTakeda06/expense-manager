@@ -46,7 +46,7 @@ export default function DailyEntryList({
               <button
                 type="button"
                 onClick={() => onOpenEntryModal("budget")}
-                className="text-sm text-blue-600 border border-blue-600 rounded px-3 py-1 hover:bg-blue-50"
+                className="text-sm text-blue-600 border border-blue-600 rounded-lg px-3 py-1 hover:bg-blue-50"
               >
                 ＋追加
               </button>
@@ -96,7 +96,7 @@ export default function DailyEntryList({
               <button
                 type="button"
                 onClick={() => onOpenEntryModal("expense")}
-                className="text-sm text-red-500 border border-red-500 rounded px-3 py-1 hover:bg-red-50"
+                className="text-sm text-red-500 border border-red-500 rounded-lg px-3 py-1 hover:bg-red-50"
               >
                 ＋追加
               </button>

@@ -2,6 +2,12 @@
 
 import { useState } from "react";
 import Modal from "@/components/common/Modal";
+import {
+  inputStyle,
+  labelStyle,
+  primaryButtonStyle,
+  secondaryButtonStyle,
+} from "@/lib/formStyles";
 
 type ReserveBudgetModalProps = {
   year: number;
@@ -47,14 +53,14 @@ export default function ReserveBudgetModal({
   return (
     <Modal title={`${year}年${month}月の予備費を設定`}>
       <div className="mt-4 mb-4">
-        <label className="mb-2 block text-sm font-medium">予備費の金額</label>
+        <label className={labelStyle}>予備費の金額</label>
         <input
           type="number"
           min="0"
           value={input}
           onChange={(e) => setInput(e.target.value)}
           placeholder="金額を入力"
-          className="w-full rounded border p-2"
+          className={inputStyle}
         />
       </div>
 
@@ -62,7 +68,7 @@ export default function ReserveBudgetModal({
         <button
           type="button"
           onClick={onClose}
-          className="rounded border px-4 py-2 hover:bg-gray-100"
+          className={secondaryButtonStyle}
         >
           キャンセル
         </button>
@@ -71,7 +77,7 @@ export default function ReserveBudgetModal({
           type="button"
           onClick={handleSave}
           disabled={isSubmitting}
-          className="rounded bg-blue-600 px-4 py-2 text-white hover:bg-blue-700 disabled:opacity-50"
+          className={primaryButtonStyle}
         >
           {isSubmitting ? "保存中..." : "保存"}
         </button>

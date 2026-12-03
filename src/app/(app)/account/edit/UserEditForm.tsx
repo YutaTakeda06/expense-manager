@@ -49,7 +49,7 @@ export default function UserEditForm({ initialValues }: Props) {
   return (
     <>
       {errorMessage && (
-        <p className="text-red-600 text-center mt-8">{errorMessage}</p>
+        <p className="text-red-600 text-center mb-4">{errorMessage}</p>
       )}
       <UserForm
         onSubmit={handleSubmit}

@@ -10,6 +10,7 @@ import ReserveBudgetModal from "@/components/calendar/ReserveBudgetModal";
 import DataLoadStatus from "@/components/common/DataLoadStatus";
 import { useFetchExpenseData } from "@/hooks/useFetchExpenseData";
 import { useHolidays } from "@/hooks/useHolidays";
+import { secondaryButtonStyle } from "@/lib/formStyles";
 import {
   calcDailyTotals,
   calcMonthlySummary,
@@ -223,7 +224,7 @@ export default function Calendar() {
         <div className="flex items-center justify-between mb-4">
           <button
             onClick={handlePrevMonth}
-            className="px-4 py-2 border rounded hover:bg-gray-100"
+            className={secondaryButtonStyle}
           >
             前月
           </button>
@@ -234,7 +235,7 @@ export default function Calendar() {
 
           <button
             onClick={handleNextMonth}
-            className="px-4 py-2 border rounded hover:bg-gray-100"
+            className={secondaryButtonStyle}
           >
             翌月
           </button>

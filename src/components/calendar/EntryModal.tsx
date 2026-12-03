@@ -2,6 +2,13 @@
 
 import { useState } from "react";
 import Modal from "@/components/common/Modal";
+import {
+  dangerButtonStyle,
+  inputStyle,
+  labelStyle,
+  primaryButtonStyle,
+  secondaryButtonStyle,
+} from "@/lib/formStyles";
 import type { Budget } from "@/types/budget";
 import type { Category } from "@/types/category";
 import type { Expense } from "@/types/expense";
@@ -90,14 +97,14 @@ export default function EntryModal({
 
       {/* カテゴリ */}
       <div className="mb-4">
-        <label className="block text-sm font-medium mb-2">
+        <label className={labelStyle}>
           カテゴリ（任意）
         </label>
 
         <select
           value={categoryId}
           onChange={(e) => setCategoryId(e.target.value)}
-          className="w-full border rounded-lg p-3"
+          className={inputStyle}
         >
           <option value="">カテゴリなし</option>
 
@@ -111,14 +118,14 @@ export default function EntryModal({
 
       {/* 金額 */}
       <div className="mb-4">
-        <label className="block text-sm font-medium mb-2">金額</label>
+        <label className={labelStyle}>金額</label>
 
         <input
           type="number"
           min="1"
           value={amount}
           onChange={(e) => setAmount(e.target.value)}
-          className="w-full border rounded-lg p-3"
+          className={inputStyle}
           placeholder="金額を入力してください"
         />
       </div>
@@ -126,12 +133,12 @@ export default function EntryModal({
       {/* 支出の場合のみ表示 */}
       {entryType === "expense" && (
         <div className="mb-4">
-          <label className="block text-sm font-medium mb-2">支出元</label>
+          <label className={labelStyle}>支出元</label>
 
           <select
             value={budgetType}
             onChange={(e) => setBudgetType(e.target.value as BudgetType)}
-            className="w-full border rounded-lg p-3"
+            className={inputStyle}
           >
             <option value="normal">通常予算</option>
             <option value="reserve">予備費</option>
@@ -141,13 +148,13 @@ export default function EntryModal({
 
       {/* メモ */}
       <div className="mb-6">
-        <label className="block text-sm font-medium mb-2">メモ（任意）</label>
+        <label className={labelStyle}>メモ（任意）</label>
 
         <input
           type="text"
           value={memo}
           onChange={(e) => setMemo(e.target.value)}
-          className="w-full border rounded-lg p-3"
+          className={inputStyle}
           placeholder="メモを入力してください"
         />
       </div>
@@ -160,7 +167,7 @@ export default function EntryModal({
             type="button"
             onClick={handleDelete}
             disabled={isSubmitting}
-            className="px-4 py-2 text-red-600 border border-red-600 rounded-lg hover:bg-red-50 disabled:opacity-50"
+            className={dangerButtonStyle}
           >
             削除する
           </button>
@@ -170,7 +177,7 @@ export default function EntryModal({
           <button
             type="button"
             onClick={onClose}
-            className="px-4 py-2 border rounded-lg hover:bg-gray-100"
+            className={secondaryButtonStyle}
           >
             キャンセル
           </button>
@@ -179,7 +186,7 @@ export default function EntryModal({
             type="button"
             onClick={handleSave}
             disabled={isSubmitting}
-            className="px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 disabled:opacity-50"
+            className={primaryButtonStyle}
           >
             {isSubmitting ? "保存中..." : isEditing ? "更新する" : "追加する"}
           </button>

@@ -2,6 +2,13 @@
 
 import { useRouter } from 'next/navigation';
 import { useState } from 'react';
+import {
+  fieldStyle,
+  formCardStyle,
+  inputStyle,
+  labelStyle,
+  primaryButtonStyle,
+} from '@/lib/formStyles';
 
 // パスワード変更フォーム
 export default function PasswordChangeForm() {
@@ -45,36 +52,29 @@ export default function PasswordChangeForm() {
     }
   };
 
-  // 入力欄の共通スタイル
-  const inputStyle = 'w-full border border-gray-300 px-3 py-2 rounded-sm focus:ring-2 focus:ring-indigo-500';
-  // ラベルの共通スタイル
-  const labelStyle = "block font-bold mb-1";
-  // バッジの共通スタイル
-  const badgeStyle = "ml-2 px-2 py-0.5 bg-red-500 text-white text-xs font-semibold rounded-md";
-
   return (
     <>
       {errorMessage && (
-        <p className="text-red-600 text-center mt-8">{errorMessage}</p>
+        <p className="text-red-600 text-center mb-4">{errorMessage}</p>
       )}
 
-      <form onSubmit={handleSubmit} className="w-full space-y-6 p-8 bg-white shadow-lg rounded-xl">
-        <label className={labelStyle} htmlFor="oldPassword">
-          現在のパスワード<span className={badgeStyle}>必須</span>
-        </label>
-        <input type="password" id="oldPassword" name="oldPassword" required className={inputStyle} />
+      <form onSubmit={handleSubmit} className={formCardStyle}>
+        <div className={fieldStyle}>
+          <label className={labelStyle} htmlFor="oldPassword">現在のパスワード</label>
+          <input type="password" id="oldPassword" name="oldPassword" required className={inputStyle} />
+        </div>
 
-        <label className={labelStyle} htmlFor="newPassword">
-          新しいパスワード<span className={badgeStyle}>必須</span>
-        </label>
-        <input type="password" id="newPassword" name="newPassword" required className={inputStyle} />
+        <div className={fieldStyle}>
+          <label className={labelStyle} htmlFor="newPassword">新しいパスワード</label>
+          <input type="password" id="newPassword" name="newPassword" required className={inputStyle} />
+        </div>
 
-        <label className={labelStyle} htmlFor="confirmPassword">
-          新しいパスワード（確認用）<span className={badgeStyle}>必須</span>
-        </label>
-        <input type="password" id="confirmPassword" name="confirmPassword" required className={inputStyle} />
+        <div className={fieldStyle}>
+          <label className={labelStyle} htmlFor="confirmPassword">新しいパスワード（確認用）</label>
+          <input type="password" id="confirmPassword" name="confirmPassword" required className={inputStyle} />
+        </div>
 
-        <button type="submit" className="w-full mt-2 bg-indigo-500 hover:bg-indigo-600 text-white py-2 rounded-sm">
+        <button type="submit" className={`w-full mt-2 ${primaryButtonStyle}`}>
           更新
         </button>
       </form>

@@ -3,6 +3,14 @@
 import { useState } from 'react';
 import { useRouter } from 'next/navigation';
 import Link from 'next/link'; // 会員登録ページへのリンク用
+import {
+  fieldStyle,
+  formCardStyle,
+  inputStyle,
+  labelStyle,
+  linkStyle,
+  primaryButtonStyle,
+} from '@/lib/formStyles';
 
 // ログインフォーム
 export default function LoginForm() {
@@ -43,39 +51,32 @@ export default function LoginForm() {
     }
   };
 
-  // 入力欄の共通スタイル
-  const inputStyle = 'w-full border border-gray-300 px-3 py-2 rounded-sm focus:ring-2 focus:ring-indigo-500';
-  // ラベルの共通スタイル
-  const labelStyle = "block font-bold mb-1";
-  // バッジの共通スタイル
-  const badgeStyle = "ml-2 px-2 py-0.5 bg-red-500 text-white text-xs font-semibold rounded-md";
-
   return (
     <>
       {errorMessage && (
         <p className="text-red-600 text-center mb-4">{errorMessage}</p>
       )}
-      <form onSubmit={handleSubmit} className="w-full space-y-6 p-8 bg-white shadow-lg rounded-xl">
-        <label className={labelStyle} htmlFor="email">
-          メールアドレス<span className={badgeStyle}>必須</span>
-        </label>
-        <input type="email" id="email" name="email" required
-          className={inputStyle}
-        />
+      <form onSubmit={handleSubmit} className={formCardStyle}>
+        <div className={fieldStyle}>
+          <label className={labelStyle} htmlFor="email">メールアドレス</label>
+          <input type="email" id="email" name="email" required
+            className={inputStyle}
+          />
+        </div>
 
-        <label className={labelStyle} htmlFor="password">
-          パスワード<span className={badgeStyle}>必須</span>
-        </label>
-        <input type="password" id="password" name="password" required
-          className={inputStyle}
-        />
+        <div className={fieldStyle}>
+          <label className={labelStyle} htmlFor="password">パスワード</label>
+          <input type="password" id="password" name="password" required
+            className={inputStyle}
+          />
+        </div>
 
-        <button type="submit" className="w-full mt-6 bg-indigo-500 hover:bg-indigo-600 text-white py-2 rounded-sm font-semibold">
+        <button type="submit" className={`w-full mt-2 ${primaryButtonStyle}`}>
           ログイン
         </button>
 
         <div className="text-center mt-4">
-          <Link href="/register" className="text-indigo-600 hover:underline">
+          <Link href="/register" className={linkStyle}>
             会員登録はこちら
           </Link>
         </div>
