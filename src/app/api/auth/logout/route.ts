@@ -6,9 +6,10 @@ const JWT_COOKIE = 'authToken';
 // ログアウト処理
 export async function POST() {
   try {
-    // トップページへリダイレクト
+    // ログインページへリダイレクト（303：フォームの POST 後に GET で開き直させる）
     const response = NextResponse.redirect(
-      new URL('/', process.env.BASE_URL)
+      new URL('/login', process.env.BASE_URL),
+      303
     );
 
     // クッキーを削除

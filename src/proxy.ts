@@ -22,6 +22,13 @@ const AFTER_LOGIN_PATH = '/calendar';
 export async function proxy(request: NextRequest) {
   const { pathname } = request.nextUrl;
 
+  // トップページ（/）は無いため、ログイン済みならログイン後の画面へ、未ログインならログインページへ
+  if (pathname === '/') {
+    const token = request.cookies.get(AUTH_TOKEN)?.value;
+    const isLoggedIn = token !== undefined && (await verifyToken(token)) !== null;
+    return NextResponse.redirect(new URL(isLoggedIn ? AFTER_LOGIN_PATH : '/login', request.url));
+  }
+
   // ログイン済みでログインページを開いた場合は、ログイン後の画面へスキップ
   if (guestOnlyPages.includes(pathname)) {
     const token = request.cookies.get(AUTH_TOKEN)?.value;
