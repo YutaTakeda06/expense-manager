@@ -8,11 +8,12 @@ import {
   labelStyle,
   primaryButtonStyle,
   secondaryButtonStyle,
-} from '@/lib/styles';
+} from '@/lib/shared/styles';
 import type { Budget } from '@/types/budget';
 import type { Category } from '@/types/category';
 import type { Expense } from '@/types/expense';
 import type { BudgetType, EntryFormValues, EntryType } from '@/types/entry';
+import { MEMO_MAX_LENGTH } from '@/lib/shared/validationRules';
 
 type EntryModalProps = {
   entryType: EntryType;
@@ -148,6 +149,7 @@ export default function EntryModal({
           type="text"
           value={memo}
           onChange={(e) => setMemo(e.target.value)}
+          maxLength={MEMO_MAX_LENGTH}
           className={inputStyle}
           placeholder="メモを入力してください"
         />

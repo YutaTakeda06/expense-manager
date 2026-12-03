@@ -1,4 +1,6 @@
-import { executeQuery } from '@/lib/db';
+import 'server-only';
+import { executeQuery } from '@/lib/server/db';
+import { MEMO_MAX_LENGTH } from '@/lib/shared/validationRules';
 import type { BudgetType } from '@/types/entry';
 
 // 予算・支出の追加・更新リクエストの値（チェック済み）
@@ -28,9 +30,9 @@ export async function parseEntryInput(body: unknown, userId: number): Promise<Pa
     return { ok: false, message: '金額は1円以上の整数で入力してください。' };
   }
 
-  // メモ（任意。255文字まで）
-  if (memo != null && (typeof memo !== 'string' || memo.length > 255)) {
-    return { ok: false, message: 'メモは255文字以内で入力してください。' };
+  // メモ（任意。MEMO_MAX_LENGTH 文字まで）
+  if (memo != null && (typeof memo !== 'string' || memo.length > MEMO_MAX_LENGTH)) {
+    return { ok: false, message: `メモは${MEMO_MAX_LENGTH}文字以内で入力してください。` };
   }
 
   // 支出元（支出のみ使用。未指定なら通常予算）
@@ -64,10 +66,4 @@ export async function parseEntryInput(body: unknown, userId: number): Promise<Pa
       budgetType: (budgetType as BudgetType | null | undefined) ?? 'normal',
     },
   };
-}
-
-// URL の [id] を数値に変換する（不正な値なら null）
-export function parseId(id: string): number | null {
-  const value = Number(id);
-  return Number.isInteger(value) && value > 0 ? value : null;
 }

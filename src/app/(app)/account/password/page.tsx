@@ -1,6 +1,7 @@
 import { KeyRound } from 'lucide-react';
 import BackLink from '@/components/common/BackLink';
 import FormCard from '@/components/common/FormCard';
+import { PASSWORD_MIN_LENGTH } from '@/lib/shared/validationRules';
 import PasswordChangeForm from '@/app/(app)/account/password/PasswordChangeForm';
 
 // パスワード変更ページ
@@ -11,7 +12,7 @@ export default function PasswordChangePage() {
       <FormCard
         icon={KeyRound}
         title="パスワード変更"
-        description="新しいパスワードは8文字以上で入力してください"
+        description={`新しいパスワードは${PASSWORD_MIN_LENGTH}文字以上で入力してください`}
       >
         <PasswordChangeForm />
       </FormCard>

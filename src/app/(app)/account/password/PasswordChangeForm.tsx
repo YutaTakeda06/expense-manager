@@ -5,7 +5,10 @@ import { useState } from 'react';
 import { KeyRound, Lock } from 'lucide-react';
 import FormError from '@/components/common/FormError';
 import TextField from '@/components/common/TextField';
-import { primaryButtonStyle } from '@/lib/styles';
+import { getErrorMessage } from '@/lib/client/apiClient';
+import { changePassword } from '@/lib/client/userApi';
+import { primaryButtonStyle } from '@/lib/shared/styles';
+import { PASSWORD_MIN_LENGTH } from '@/lib/shared/validationRules';
 
 // パスワード変更フォーム
 export default function PasswordChangeForm() {
@@ -32,23 +35,12 @@ export default function PasswordChangeForm() {
     }
 
     try {
-      // パスワード変更APIにPUTリクエストを送信
-      const res = await fetch('/api/users/password', {
-        method: 'PUT',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ oldPassword, newPassword }),
-      });
-
-      if (res.ok) {
-        // 変更成功時はマイページへ
-        router.push('/account?password-changed=1');
-      } else {
-        // 変更失敗時はエラー情報を表示
-        const data = await res.json();
-        setErrorMessage(data.message || 'パスワード変更に失敗しました。');
-      }
-    } catch {
-      setErrorMessage('通信エラーが発生しました。');
+      await changePassword(oldPassword, newPassword);
+      // 変更成功時はマイページへ
+      router.push('/account?password-changed=1');
+    } catch (error) {
+      // 変更失敗時はエラー情報を表示
+      setErrorMessage(getErrorMessage(error));
     }
   };
 
@@ -71,9 +63,9 @@ export default function PasswordChangeForm() {
         icon={KeyRound}
         type="password"
         required
-        minLength={8}
+        minLength={PASSWORD_MIN_LENGTH}
         autoComplete="new-password"
-        placeholder="8文字以上"
+        placeholder={`${PASSWORD_MIN_LENGTH}文字以上`}
       />
       <TextField
         label="新しいパスワード（確認用）"
@@ -81,7 +73,7 @@ export default function PasswordChangeForm() {
         icon={KeyRound}
         type="password"
         required
-        minLength={8}
+        minLength={PASSWORD_MIN_LENGTH}
         autoComplete="new-password"
         placeholder="もう一度入力してください"
       />

@@ -5,7 +5,9 @@ import { useRouter } from 'next/navigation';
 import { Lock, Mail } from 'lucide-react';
 import FormError from '@/components/common/FormError';
 import TextField from '@/components/common/TextField';
-import { primaryButtonStyle } from '@/lib/styles';
+import { getErrorMessage } from '@/lib/client/apiClient';
+import { login } from '@/lib/client/userApi';
+import { primaryButtonStyle } from '@/lib/shared/styles';
 
 // ログインフォーム
 export default function LoginForm() {
@@ -28,24 +30,13 @@ export default function LoginForm() {
     }
 
     try {
-      // ログインAPIにPOSTリクエストを送信
-      const res = await fetch('/api/auth/login', {
-        method: 'POST',
-        body: JSON.stringify({ email, password }),
-        headers: { 'Content-Type': 'application/json' },
-      });
-
-      if (res.ok) {
-        // ログイン成功時はカレンダーページへ遷移
-        router.push('/calendar');
-        router.refresh(); // ヘッダー更新のためWebページを再読み込み
-      } else {
-        // ログイン失敗時はエラー情報を表示
-        const data = await res.json();
-        setErrorMessage(data.message || 'ログインに失敗しました。');
-      }
-    } catch {
-      setErrorMessage('通信エラーが発生しました。');
+      await login(email, password);
+      // ログイン成功時はカレンダーページへ遷移
+      router.push('/calendar');
+      router.refresh(); // ログイン状態を反映するため、サーバーの表示を読み直す
+    } catch (error) {
+      // ログイン失敗時はエラー情報を表示
+      setErrorMessage(getErrorMessage(error));
     }
   };
 

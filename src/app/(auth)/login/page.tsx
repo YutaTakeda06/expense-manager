@@ -2,7 +2,7 @@ import Link from 'next/link';
 import { LogIn } from 'lucide-react';
 import FormCard from '@/components/common/FormCard';
 import LoginForm from '@/app/(auth)/login/LoginForm';
-import { linkStyle } from '@/lib/styles';
+import { linkStyle } from '@/lib/shared/styles';
 
 // ログインページ
 export default function LoginPage() {

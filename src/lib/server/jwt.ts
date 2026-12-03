@@ -1,3 +1,4 @@
+import 'server-only';
 import { SignJWT, jwtVerify, type JWTPayload } from 'jose';
 
 // 環境変数から秘密鍵を取得（存在しない場合はエラーにする）

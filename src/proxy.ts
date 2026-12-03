@@ -1,7 +1,7 @@
 import { type NextRequest } from 'next/server';
 import { NextResponse } from 'next/server';
-import { verifyToken } from '@/lib/jwt';
-import { AUTH_TOKEN } from '@/lib/auth';
+import { verifyToken } from '@/lib/server/jwt';
+import { AUTH_TOKEN } from '@/lib/server/auth';
 
 // ログインが必要なページリスト
 const authPages = [

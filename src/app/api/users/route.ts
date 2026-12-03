@@ -1,28 +1,18 @@
-import { NextRequest, NextResponse } from 'next/server';
-import { executeQuery } from '@/lib/db'; // DB共通モジュール
-import { getAuthUser, setAuthCookie, type AuthUser } from '@/lib/auth';
-import { generateToken } from '@/lib/jwt';
+import { NextRequest } from 'next/server';
 import bcrypt from 'bcrypt';
+import { badRequest, messageResponse, withAuth, withErrorHandling } from '@/lib/server/apiResponse';
+import { setAuthCookie } from '@/lib/server/auth';
+import { executeMutation, executeQuery } from '@/lib/server/db';
+import { generateToken } from '@/lib/server/jwt';
+import { parseProfileInput, parseRegisterInput } from '@/lib/server/userRequest';
 
 // 新規ユーザーのデータを登録
-export async function POST(request: NextRequest) {
-  try {
-    // リクエストに含まれる各データを取得
-    const { name, email, password } = await request.json();
-
-    // 未入力チェック
-    if (!name?.trim() || !email?.trim() || !password?.trim()) {
-      return NextResponse.json({ message: 'すべての項目を入力してください。' }, { status: 400 });
-    }
-
-    // メールアドレスの入力形式チェック（使える記号は.と@のみとする）
-    const emailPattern = /^[a-zA-Z0-9.]+@[a-zA-Z0-9.]+$/;
-    if (!emailPattern.test(email)) {
-      return NextResponse.json(
-        { message: '正しいメールアドレスの形式で入力してください。' },
-        { status: 400 },
-      );
-    }
+export function POST(request: NextRequest) {
+  return withErrorHandling('会員登録エラー', async () => {
+    // 入力チェック
+    const result = parseRegisterInput(await request.json());
+    if (!result.ok) return badRequest(result.message);
+    const { name, email, password } = result.input;
 
     // メールアドレスの重複チェック
     const existingUser = await executeQuery<{ count: number }>(
@@ -30,64 +20,32 @@ export async function POST(request: NextRequest) {
       [email],
     );
     if (existingUser[0]?.count > 0) {
-      // 同じメールアドレスの登録あり
-      return NextResponse.json(
-        { message: 'このメールアドレスは既に登録されています。' },
-        { status: 400 },
-      );
+      return badRequest('このメールアドレスは既に登録されています。');
     }
 
-    // パスワードの文字数チェック
-    if (password.length < 8) {
-      return NextResponse.json(
-        { message: 'パスワードは8文字以上で入力してください。' },
-        { status: 400 },
-      );
-    }
-
-    // パスワードをハッシュ化
+    // パスワードをハッシュ化して、ユーザー情報をusersテーブルに追加
     const hashed = await bcrypt.hash(password, 10);
-
-    // ユーザー情報をusersテーブルに追加
-    await executeQuery(
-      `
-      INSERT INTO users (name, email, password, enabled)
-      VALUES (?, ?, ?, true);
-      `,
+    const { insertId } = await executeMutation(
+      'INSERT INTO users (name, email, password, enabled) VALUES (?, ?, ?, true);',
       [name, email, hashed],
     );
 
-    return NextResponse.json({ message: '会員登録が完了しました。' });
-  } catch (err) {
-    console.error('会員登録エラー：', err);
-    return NextResponse.json({ message: 'サーバーエラーが発生しました。' }, { status: 500 });
-  }
+    // 登録したユーザーでログイン状態にする（トークンをクッキーに設定）
+    const token = await generateToken({ userId: insertId, name, email });
+    const response = messageResponse('会員登録が完了しました。', 201);
+    setAuthCookie(response, token);
+
+    return response;
+  });
 }
 
 // ユーザー情報の更新（氏名とメールアドレスのみ）
-export async function PUT(request: NextRequest) {
-  try {
-    const user: AuthUser | null = await getAuthUser();
-    if (!user) {
-      return NextResponse.json({ message: 'ログインしてください。' }, { status: 401 });
-    }
-
-    // リクエストに含まれる各データを取得
-    const { name, email } = await request.json();
-
-    // 未入力チェック
-    if (!name?.trim() || !email?.trim()) {
-      return NextResponse.json({ message: 'すべての項目を入力してください。' }, { status: 400 });
-    }
-
-    // メールアドレスの入力形式チェック（使える記号は.と@のみとする）
-    const emailPattern = /^[a-zA-Z0-9.]+@[a-zA-Z0-9.]+$/;
-    if (!emailPattern.test(email)) {
-      return NextResponse.json(
-        { message: '正しいメールアドレスの形式で入力してください。' },
-        { status: 400 },
-      );
-    }
+export function PUT(request: NextRequest) {
+  return withAuth('会員情報更新エラー', async (user) => {
+    // 入力チェック
+    const result = parseProfileInput(await request.json());
+    if (!result.ok) return badRequest(result.message);
+    const { name, email } = result.input;
 
     // メールアドレスの重複チェック（自分自身は除外）
     const existingUser = await executeQuery<{ count: number }>(
@@ -95,10 +53,7 @@ export async function PUT(request: NextRequest) {
       [email, user.userId],
     );
     if (existingUser[0]?.count > 0) {
-      return NextResponse.json(
-        { message: 'このメールアドレスは既に使用されています。' },
-        { status: 400 },
-      );
+      return badRequest('このメールアドレスは既に使用されています。');
     }
 
     // ユーザー情報を更新
@@ -108,19 +63,11 @@ export async function PUT(request: NextRequest) {
       user.userId,
     ]);
 
-    // 更新後のユーザー情報でJWTトークンを再発行
-    const newToken = await generateToken({
-      userId: user.userId,
-      name,
-      email,
-    });
-
-    const response = NextResponse.json({ message: '会員情報を編集しました。' });
+    // 更新後のユーザー情報でJWTトークンを再発行し、クッキーに設定
+    const newToken = await generateToken({ userId: user.userId, name, email });
+    const response = messageResponse('会員情報を編集しました。');
     setAuthCookie(response, newToken);
 
-    return response; // クッキーを設定したレスポンスを返す
-  } catch (err) {
-    console.error('会員情報更新エラー：', err);
-    return NextResponse.json({ message: 'サーバーエラーが発生しました。' }, { status: 500 });
-  }
+    return response;
+  });
 }

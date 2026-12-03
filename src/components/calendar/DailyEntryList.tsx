@@ -4,7 +4,7 @@ import type { Budget } from '@/types/budget';
 import type { Expense } from '@/types/expense';
 import type { Category } from '@/types/category';
 import type { EntryType } from '@/types/entry';
-import { cardStyle } from '@/lib/styles';
+import { cardStyle } from '@/lib/shared/styles';
 
 type DailyEntryListProps = {
   selectedDate: string | null;

@@ -1,6 +1,7 @@
+import 'server-only';
 import { cookies } from 'next/headers';
 import type { NextResponse } from 'next/server';
-import { verifyToken } from '@/lib/jwt';
+import { verifyToken } from '@/lib/server/jwt';
 
 // 認証済みユーザーの型定義
 export type AuthUser = {

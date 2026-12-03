@@ -10,9 +10,10 @@ import ReserveBudgetModal from '@/components/calendar/ReserveBudgetModal';
 import DataLoadStatus from '@/components/common/DataLoadStatus';
 import { useFetchExpenseData } from '@/hooks/useFetchExpenseData';
 import { useHolidays } from '@/hooks/useHolidays';
-import { secondaryButtonStyle } from '@/lib/styles';
-import { calcDailyTotals, calcMonthlySummary, toMonthKey } from '@/lib/calendarSummary';
-import { createEntry, deleteEntry, saveReserveBudget, updateEntry } from '@/lib/expenseApi';
+import { secondaryButtonStyle } from '@/lib/shared/styles';
+import { calcDailyTotals, calcMonthlySummary, toMonthKey } from '@/lib/shared/calendarSummary';
+import { getErrorMessage } from '@/lib/client/apiClient';
+import { createEntry, deleteEntry, saveReserveBudget, updateEntry } from '@/lib/client/expenseApi';
 import type { Budget } from '@/types/budget';
 import type { Expense } from '@/types/expense';
 import type { EntryFormValues, EntryType } from '@/types/entry';
@@ -82,7 +83,7 @@ export default function Calendar() {
     try {
       await saveReserveBudget(currentMonth, amount);
     } catch (error) {
-      alert(error instanceof Error ? error.message : '保存に失敗しました。');
+      alert(getErrorMessage(error));
       return;
     }
 
@@ -111,7 +112,7 @@ export default function Calendar() {
         id = await createEntry(type, date, values);
       }
     } catch (error) {
-      alert(error instanceof Error ? error.message : '保存に失敗しました。');
+      alert(getErrorMessage(error));
       return;
     }
 
@@ -143,7 +144,7 @@ export default function Calendar() {
     try {
       await deleteEntry(type, editingItem.id);
     } catch (error) {
-      alert(error instanceof Error ? error.message : '削除に失敗しました。');
+      alert(getErrorMessage(error));
       return;
     }
 

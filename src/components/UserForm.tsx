@@ -2,7 +2,8 @@ import React from 'react';
 import { Lock, Mail, User } from 'lucide-react';
 import FormError from '@/components/common/FormError';
 import TextField from '@/components/common/TextField';
-import { primaryButtonStyle } from '@/lib/styles';
+import { primaryButtonStyle } from '@/lib/shared/styles';
+import { PASSWORD_MIN_LENGTH } from '@/lib/shared/validationRules';
 
 // ユーザーフォームコンポーネントに渡すデータ（props）の型定義
 interface UserFormProps {
@@ -59,9 +60,9 @@ export default function UserForm({
             icon={Lock}
             type="password"
             required
-            minLength={8}
+            minLength={PASSWORD_MIN_LENGTH}
             autoComplete="new-password"
-            placeholder="8文字以上"
+            placeholder={`${PASSWORD_MIN_LENGTH}文字以上`}
           />
           <TextField
             label="パスワード（確認用）"
@@ -69,7 +70,7 @@ export default function UserForm({
             icon={Lock}
             type="password"
             required
-            minLength={8}
+            minLength={PASSWORD_MIN_LENGTH}
             autoComplete="new-password"
             placeholder="もう一度入力してください"
           />

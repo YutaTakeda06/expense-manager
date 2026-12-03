@@ -1,6 +1,6 @@
 import type { InputHTMLAttributes } from 'react';
 import type { LucideIcon } from 'lucide-react';
-import { fieldStyle, inputStyle, labelStyle } from '@/lib/styles';
+import { fieldStyle, inputStyle, labelStyle } from '@/lib/shared/styles';
 
 type TextFieldProps = InputHTMLAttributes<HTMLInputElement> & {
   label: string;

@@ -1,5 +1,5 @@
 import type { LucideIcon } from 'lucide-react';
-import { cardStyle } from '@/lib/styles';
+import { cardStyle } from '@/lib/shared/styles';
 
 type FormCardProps = {
   icon: LucideIcon; // 見出しの上に表示するアイコン

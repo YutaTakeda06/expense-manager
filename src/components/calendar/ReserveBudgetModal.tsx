@@ -2,7 +2,12 @@
 
 import { useState } from 'react';
 import Modal from '@/components/common/Modal';
-import { inputStyle, labelStyle, primaryButtonStyle, secondaryButtonStyle } from '@/lib/styles';
+import {
+  inputStyle,
+  labelStyle,
+  primaryButtonStyle,
+  secondaryButtonStyle,
+} from '@/lib/shared/styles';
 
 type ReserveBudgetModalProps = {
   year: number;

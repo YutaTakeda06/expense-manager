@@ -3,9 +3,10 @@
 import { useState } from 'react';
 import DataLoadStatus from '@/components/common/DataLoadStatus';
 import { useFetchExpenseData } from '@/hooks/useFetchExpenseData';
-import { CATEGORY_NAME_MAX_LENGTH } from '@/lib/categoryRequest';
-import { cardStyle, inputStyle, pageTitleStyle, primaryButtonStyle } from '@/lib/styles';
-import { createCategory, deleteCategory, updateCategory } from '@/lib/expenseApi';
+import { CATEGORY_NAME_MAX_LENGTH } from '@/lib/shared/validationRules';
+import { cardStyle, inputStyle, pageTitleStyle, primaryButtonStyle } from '@/lib/shared/styles';
+import { getErrorMessage } from '@/lib/client/apiClient';
+import { createCategory, deleteCategory, updateCategory } from '@/lib/client/expenseApi';
 
 export default function CategoryManager() {
   const { isLoading, loadError, categories, setCategories, budgetList, expenseList } =
@@ -50,7 +51,7 @@ export default function CategoryManager() {
       await apiCall();
       return true;
     } catch (error) {
-      alert(error instanceof Error ? error.message : '保存に失敗しました。');
+      alert(getErrorMessage(error));
       return false;
     } finally {
       setIsSubmitting(false);

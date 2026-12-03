@@ -1,8 +1,8 @@
 'use client';
 
 import { Wallet } from 'lucide-react';
-import type { MonthlySummary } from '@/lib/calendarSummary';
-import { cardStyle, clickableCardStyle } from '@/lib/styles';
+import type { MonthlySummary } from '@/lib/shared/calendarSummary';
+import { cardStyle, clickableCardStyle } from '@/lib/shared/styles';
 
 type BudgetExpenseSummaryProps = {
   // 表示月の集計結果

@@ -3,6 +3,8 @@
 import UserForm from '@/components/UserForm';
 import { useState } from 'react';
 import { useRouter } from 'next/navigation';
+import { getErrorMessage } from '@/lib/client/apiClient';
+import { updateUser } from '@/lib/client/userApi';
 
 interface Props {
   initialValues: { name: string; email: string };
@@ -29,23 +31,12 @@ export default function UserEditForm({ initialValues }: Props) {
     }
 
     try {
-      // 会員編集APIにPUTリクエストを送信
-      const res = await fetch('/api/users', {
-        method: 'PUT',
-        body: JSON.stringify({ name, email }),
-        headers: { 'Content-Type': 'application/json' },
-      });
-
-      if (res.ok) {
-        // 更新成功時はマイページへ
-        router.push('/account?edited=1');
-      } else {
-        // 更新失敗時はエラー情報を表示
-        const data = await res.json();
-        setErrorMessage(data.message || '更新に失敗しました。');
-      }
-    } catch {
-      setErrorMessage('通信エラーが発生しました。');
+      await updateUser({ name, email });
+      // 更新成功時はマイページへ
+      router.push('/account?edited=1');
+    } catch (error) {
+      // 更新失敗時はエラー情報を表示
+      setErrorMessage(getErrorMessage(error));
     }
   };
 

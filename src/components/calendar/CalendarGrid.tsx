@@ -1,8 +1,8 @@
 'use client';
 
-import type { DailyTotal } from '@/lib/calendarSummary';
+import type { DailyTotal } from '@/lib/shared/calendarSummary';
 import { Wallet } from 'lucide-react';
-import { cardStyle } from '@/lib/styles';
+import { cardStyle } from '@/lib/shared/styles';
 
 type CalendarGridProps = {
   year: number;

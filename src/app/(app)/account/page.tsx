@@ -7,7 +7,7 @@ import {
   UserPen,
   type LucideIcon,
 } from 'lucide-react';
-import { clickableCardStyle, pageTitleStyle } from '@/lib/styles';
+import { clickableCardStyle, pageTitleStyle } from '@/lib/shared/styles';
 
 // メニュー項目の中身（アイコン・見出し・説明）
 function MenuItemContent({

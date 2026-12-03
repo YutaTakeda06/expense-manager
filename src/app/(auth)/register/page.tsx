@@ -2,7 +2,7 @@ import Link from 'next/link';
 import { UserPlus } from 'lucide-react';
 import FormCard from '@/components/common/FormCard';
 import UserRegisterForm from '@/app/(auth)/register/UserRegisterForm';
-import { linkStyle } from '@/lib/styles';
+import { linkStyle } from '@/lib/shared/styles';
 
 // 会員登録ページ
 export default function UserRegisterPage() {

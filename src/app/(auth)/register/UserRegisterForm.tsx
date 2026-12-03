@@ -3,6 +3,8 @@
 import UserForm from '@/components/UserForm';
 import { useState } from 'react';
 import { useRouter } from 'next/navigation';
+import { getErrorMessage } from '@/lib/client/apiClient';
+import { registerUser } from '@/lib/client/userApi';
 
 // 会員登録フォーム
 export default function UserRegisterForm() {
@@ -31,23 +33,13 @@ export default function UserRegisterForm() {
     }
 
     try {
-      // 会員登録APIにPOSTリクエストを送信
-      const res = await fetch('/api/users', {
-        method: 'POST',
-        body: JSON.stringify({ name, email, password }),
-        headers: { 'Content-Type': 'application/json' },
-      });
-
-      if (res.ok) {
-        // 登録成功時はカレンダーページへ遷移
-        router.push('/calendar');
-      } else {
-        // 登録失敗時はエラー情報を表示
-        const data = await res.json();
-        setErrorMessage(data.message || '登録に失敗しました。');
-      }
-    } catch {
-      setErrorMessage('通信エラーが発生しました。');
+      await registerUser({ name, email, password });
+      // 登録成功時（ログイン状態になる）はカレンダーページへ遷移
+      router.push('/calendar');
+      router.refresh(); // ログイン状態を反映するため、サーバーの表示を読み直す
+    } catch (error) {
+      // 登録失敗時はエラー情報を表示
+      setErrorMessage(getErrorMessage(error));
     }
   };
 

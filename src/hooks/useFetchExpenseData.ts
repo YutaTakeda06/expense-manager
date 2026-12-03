@@ -1,6 +1,7 @@
 'use client';
 
 import { useEffect, useState } from 'react';
+import { apiRequest, isAbortError } from '@/lib/client/apiClient';
 
 import type { Budget } from '@/types/budget';
 import type { Expense } from '@/types/expense';
@@ -33,12 +34,8 @@ type ReserveBudgetRow = {
 };
 
 // API から配列データを取得する（配列でなければ失敗として扱う）
-// ※このフックはブラウザで動くため、URL は同じサイトの /api/... を指定する
 async function fetchRows<T>(path: string, signal: AbortSignal): Promise<T[]> {
-  const res = await fetch(path, { cache: 'no-store', signal });
-
-  // APIから返されたデータをJavaScriptの配列に変換
-  const rows = await res.json();
+  const rows = await apiRequest<unknown>(path, { signal });
   if (!Array.isArray(rows)) {
     throw new Error(`${path} の取得に失敗しました。`);
   }
@@ -106,7 +103,7 @@ export function useFetchExpenseData() {
 
         setIsLoading(false);
       } catch (error) {
-        if (error instanceof Error && error.name === 'AbortError') {
+        if (isAbortError(error)) {
           return;
         }
 

@@ -1,6 +1,7 @@
 'use client';
 
 import { useEffect, useState } from 'react';
+import { isAbortError } from '@/lib/client/apiClient';
 
 // 指定した年の祝日を取得する（キー：YYYY-MM-DD、値：祝日名）
 // 年が変わったときだけ取得し直す
@@ -24,7 +25,7 @@ export function useHolidays(year: number) {
 
         setHolidays(data);
       } catch (error) {
-        if (error instanceof Error && error.name === 'AbortError') {
+        if (isAbortError(error)) {
           return;
         }
 

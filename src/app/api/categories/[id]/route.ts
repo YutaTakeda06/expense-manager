@@ -1,89 +1,73 @@
-import { NextRequest, NextResponse } from 'next/server';
-import { executeMutation } from '@/lib/db'; // DB共通モジュール
-import { getAuthUser } from '@/lib/auth';
-import { parseId } from '@/lib/entryRequest';
+import { NextRequest } from 'next/server';
 import {
+  badRequest,
+  conflict,
+  messageResponse,
+  notFound,
+  withAuth,
+} from '@/lib/server/apiResponse';
+import { parseCategoryName } from '@/lib/server/categoryRequest';
+import {
+  executeMutation,
   getMysqlErrno,
   MYSQL_ERROR_DUPLICATE_ENTRY,
   MYSQL_ERROR_ROW_IS_REFERENCED,
-  parseCategoryName,
-} from '@/lib/categoryRequest';
+} from '@/lib/server/db';
+import { parseId } from '@/lib/server/routeParams';
+
+const NOT_FOUND_MESSAGE = 'カテゴリが見つかりません。';
 
 // カテゴリ名を更新
-export async function PUT(request: NextRequest, ctx: RouteContext<'/api/categories/[id]'>) {
-  try {
-    const user = await getAuthUser();
-    if (!user) {
-      return NextResponse.json({ message: 'ログインしてください。' }, { status: 401 });
-    }
-
+export function PUT(request: NextRequest, ctx: RouteContext<'/api/categories/[id]'>) {
+  return withAuth('カテゴリ更新エラー', async (user) => {
     const id = parseId((await ctx.params).id);
-    if (id === null) {
-      return NextResponse.json({ message: 'カテゴリが見つかりません。' }, { status: 404 });
-    }
+    if (id === null) return notFound(NOT_FOUND_MESSAGE);
 
     // 入力チェック
     const result = parseCategoryName(await request.json());
-    if (!result.ok) {
-      return NextResponse.json({ message: result.message }, { status: 400 });
-    }
+    if (!result.ok) return badRequest(result.message);
 
-    // 自分のカテゴリだけ更新できるよう user_id でも絞り込む
-    // ※名前が変わらない場合 affectedRows は 1（一致した行数）になる
-    const { affectedRows } = await executeMutation(
-      'UPDATE categories SET category_name = ? WHERE id = ? AND user_id = ?;',
-      [result.name, id, user.userId],
-    );
-    if (affectedRows === 0) {
-      return NextResponse.json({ message: 'カテゴリが見つかりません。' }, { status: 404 });
-    }
-
-    return NextResponse.json({ message: 'カテゴリを更新しました。' });
-  } catch (err) {
-    // 同じ名前のカテゴリがすでにある（UNIQUE 制約違反）
-    if (getMysqlErrno(err) === MYSQL_ERROR_DUPLICATE_ENTRY) {
-      return NextResponse.json(
-        { message: '同じ名前のカテゴリが既に存在します。' },
-        { status: 409 },
+    try {
+      // 自分のカテゴリだけ更新できるよう user_id でも絞り込む
+      // ※名前が変わらない場合 affectedRows は 1（一致した行数）になる
+      const { affectedRows } = await executeMutation(
+        'UPDATE categories SET category_name = ? WHERE id = ? AND user_id = ?;',
+        [result.name, id, user.userId],
       );
+      if (affectedRows === 0) return notFound(NOT_FOUND_MESSAGE);
+
+      return messageResponse('カテゴリを更新しました。');
+    } catch (err) {
+      // 同じ名前のカテゴリがすでにある（UNIQUE 制約違反）
+      if (getMysqlErrno(err) === MYSQL_ERROR_DUPLICATE_ENTRY) {
+        return conflict('同じ名前のカテゴリが既に存在します。');
+      }
+      throw err; // それ以外は withAuth で 500 にする
     }
-    console.error('カテゴリ更新エラー：', err);
-    return NextResponse.json({ message: 'サーバーエラーが発生しました。' }, { status: 500 });
-  }
+  });
 }
 
 // カテゴリを削除
-export async function DELETE(_request: NextRequest, ctx: RouteContext<'/api/categories/[id]'>) {
-  try {
-    const user = await getAuthUser();
-    if (!user) {
-      return NextResponse.json({ message: 'ログインしてください。' }, { status: 401 });
-    }
-
+export function DELETE(_request: NextRequest, ctx: RouteContext<'/api/categories/[id]'>) {
+  return withAuth('カテゴリ削除エラー', async (user) => {
     const id = parseId((await ctx.params).id);
-    if (id === null) {
-      return NextResponse.json({ message: 'カテゴリが見つかりません。' }, { status: 404 });
-    }
+    if (id === null) return notFound(NOT_FOUND_MESSAGE);
 
-    // 自分のカテゴリだけ削除できるよう user_id でも絞り込む
-    const { affectedRows } = await executeMutation(
-      'DELETE FROM categories WHERE id = ? AND user_id = ?;',
-      [id, user.userId],
-    );
-    if (affectedRows === 0) {
-      return NextResponse.json({ message: 'カテゴリが見つかりません。' }, { status: 404 });
-    }
-
-    return NextResponse.json({ message: 'カテゴリを削除しました。' });
-  } catch (err) {
-    // 予算・支出で使用中（外部キー ON DELETE RESTRICT による制約違反）
-    if (getMysqlErrno(err) === MYSQL_ERROR_ROW_IS_REFERENCED) {
-      return NextResponse.json(
-        { message: '予算・支出で使用されているため削除できません。' },
-        { status: 409 },
+    try {
+      // 自分のカテゴリだけ削除できるよう user_id でも絞り込む
+      const { affectedRows } = await executeMutation(
+        'DELETE FROM categories WHERE id = ? AND user_id = ?;',
+        [id, user.userId],
       );
+      if (affectedRows === 0) return notFound(NOT_FOUND_MESSAGE);
+
+      return messageResponse('カテゴリを削除しました。');
+    } catch (err) {
+      // 予算・支出で使用中（外部キー ON DELETE RESTRICT による制約違反）
+      if (getMysqlErrno(err) === MYSQL_ERROR_ROW_IS_REFERENCED) {
+        return conflict('予算・支出で使用されているため削除できません。');
+      }
+      throw err; // それ以外は withAuth で 500 にする
     }
-    console.error('カテゴリ削除エラー：', err);
-    return NextResponse.json({ message: 'サーバーエラーが発生しました。' }, { status: 500 });
-  }
+  });
 }
