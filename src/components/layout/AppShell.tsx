@@ -17,7 +17,8 @@ export default function AppShell({ children }: { children: React.ReactNode }) {
   return (
     <div className="flex flex-1">
       <SideMenu onResetPage={handleResetPage} />
-      <div key={resetKey} className="flex-1 min-w-0">
+      {/* 背景を薄いグレーにして、白いカードを浮き上がらせる */}
+      <div key={resetKey} className="flex-1 min-w-0 bg-gray-50">
         {children}
       </div>
     </div>

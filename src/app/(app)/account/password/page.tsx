@@ -1,18 +1,20 @@
-import Link from 'next/link';
-import { linkStyle } from '@/lib/formStyles';
+import { KeyRound } from 'lucide-react';
+import BackLink from '@/components/common/BackLink';
+import FormCard from '@/components/common/FormCard';
 import PasswordChangeForm from '@/app/(app)/account/password/PasswordChangeForm';
 
 // パスワード変更ページ
 export default function PasswordChangePage() {
   return (
-    <main className="max-w-md mx-auto py-10">
-      <div className="my-4">
-        <Link href="/account" className={linkStyle}>
-          ← マイページに戻る
-        </Link>
-      </div>
-      <h1 className="text-center mb-6">パスワード変更</h1>
-      <PasswordChangeForm />
+    <main className="mx-auto max-w-md px-4 py-10">
+      <BackLink href="/account" label="マイページに戻る" />
+      <FormCard
+        icon={KeyRound}
+        title="パスワード変更"
+        description="新しいパスワードは8文字以上で入力してください"
+      >
+        <PasswordChangeForm />
+      </FormCard>
     </main>
   );
 }

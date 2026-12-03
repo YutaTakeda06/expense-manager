@@ -2,13 +2,10 @@
 
 import { useRouter } from 'next/navigation';
 import { useState } from 'react';
-import {
-  fieldStyle,
-  formCardStyle,
-  inputStyle,
-  labelStyle,
-  primaryButtonStyle,
-} from '@/lib/formStyles';
+import { KeyRound, Lock } from 'lucide-react';
+import FormError from '@/components/common/FormError';
+import TextField from '@/components/common/TextField';
+import { primaryButtonStyle } from '@/lib/styles';
 
 // パスワード変更フォーム
 export default function PasswordChangeForm() {
@@ -56,53 +53,42 @@ export default function PasswordChangeForm() {
   };
 
   return (
-    <>
-      {errorMessage && <p className="text-red-600 text-center mb-4">{errorMessage}</p>}
+    <form onSubmit={handleSubmit}>
+      <FormError message={errorMessage} />
 
-      <form onSubmit={handleSubmit} className={formCardStyle}>
-        <div className={fieldStyle}>
-          <label className={labelStyle} htmlFor="oldPassword">
-            現在のパスワード
-          </label>
-          <input
-            type="password"
-            id="oldPassword"
-            name="oldPassword"
-            required
-            className={inputStyle}
-          />
-        </div>
+      <TextField
+        label="現在のパスワード"
+        name="oldPassword"
+        icon={Lock}
+        type="password"
+        required
+        autoComplete="current-password"
+        placeholder="現在のパスワードを入力"
+      />
+      <TextField
+        label="新しいパスワード"
+        name="newPassword"
+        icon={KeyRound}
+        type="password"
+        required
+        minLength={8}
+        autoComplete="new-password"
+        placeholder="8文字以上"
+      />
+      <TextField
+        label="新しいパスワード（確認用）"
+        name="confirmPassword"
+        icon={KeyRound}
+        type="password"
+        required
+        minLength={8}
+        autoComplete="new-password"
+        placeholder="もう一度入力してください"
+      />
 
-        <div className={fieldStyle}>
-          <label className={labelStyle} htmlFor="newPassword">
-            新しいパスワード
-          </label>
-          <input
-            type="password"
-            id="newPassword"
-            name="newPassword"
-            required
-            className={inputStyle}
-          />
-        </div>
-
-        <div className={fieldStyle}>
-          <label className={labelStyle} htmlFor="confirmPassword">
-            新しいパスワード（確認用）
-          </label>
-          <input
-            type="password"
-            id="confirmPassword"
-            name="confirmPassword"
-            required
-            className={inputStyle}
-          />
-        </div>
-
-        <button type="submit" className={`w-full mt-2 ${primaryButtonStyle}`}>
-          更新
-        </button>
-      </form>
-    </>
+      <button type="submit" className={`mt-2 w-full ${primaryButtonStyle}`}>
+        変更する
+      </button>
+    </form>
   );
 }

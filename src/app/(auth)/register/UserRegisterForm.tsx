@@ -52,9 +52,11 @@ export default function UserRegisterForm() {
   };
 
   return (
-    <>
-      {errorMessage && <p className="text-red-600 text-center mb-4">{errorMessage}</p>}
-      <UserForm onSubmit={handleSubmit} withPassword={true} submitLabel="登録" />
-    </>
+    <UserForm
+      onSubmit={handleSubmit}
+      errorMessage={errorMessage}
+      withPassword={true}
+      submitLabel="登録する"
+    />
   );
 }

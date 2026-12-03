@@ -50,9 +50,11 @@ export default function UserEditForm({ initialValues }: Props) {
   };
 
   return (
-    <>
-      {errorMessage && <p className="text-red-600 text-center mb-4">{errorMessage}</p>}
-      <UserForm onSubmit={handleSubmit} initialValues={initialValues} submitLabel="更新" />
-    </>
+    <UserForm
+      onSubmit={handleSubmit}
+      initialValues={initialValues}
+      errorMessage={errorMessage}
+      submitLabel="更新する"
+    />
   );
 }

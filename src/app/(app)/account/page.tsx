@@ -1,12 +1,44 @@
 import Link from 'next/link';
+import {
+  ChevronRight,
+  CircleCheck,
+  KeyRound,
+  LogOut,
+  UserPen,
+  type LucideIcon,
+} from 'lucide-react';
+import { clickableCardStyle, pageTitleStyle } from '@/lib/styles';
+
+// メニュー項目の中身（アイコン・見出し・説明）
+function MenuItemContent({
+  icon: Icon,
+  title,
+  description,
+}: {
+  icon: LucideIcon;
+  title: string;
+  description: string;
+}) {
+  return (
+    <>
+      <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-blue-50 text-blue-600">
+        <Icon size={22} />
+      </div>
+      <div className="flex-1 text-left">
+        <h2 className="font-bold text-gray-900">{title}</h2>
+        <p className="text-sm text-gray-500">{description}</p>
+      </div>
+      <ChevronRight size={18} className="text-gray-400" />
+    </>
+  );
+}
+
+// メニュー項目の共通スタイル
+const menuItemStyle = `${clickableCardStyle} flex w-full items-center gap-4 p-5`;
 
 // マイページ
 export default async function AccountPage({ searchParams }: PageProps<'/account'>) {
   const query = await searchParams;
-
-  // メニュー項目の共通スタイル
-  const menuItemStyle =
-    'w-full flex items-center p-4 border border-gray-300 rounded-lg shadow-lg hover:ring-2 hover:ring-blue-200 hover:shadow-xl hover:bg-gray-100';
 
   // クエリパラメータに応じたメッセージを設定
   const message = query.edited
@@ -16,40 +48,39 @@ export default async function AccountPage({ searchParams }: PageProps<'/account'
       : null;
 
   return (
-    <>
+    <main className="mx-auto max-w-2xl p-6">
+      <h1 className={pageTitleStyle}>マイページ</h1>
+
       {message && (
-        <div className="w-full bg-green-100 text-green-800 p-3 text-center shadow-md flex items-center justify-center">
-          {message}
+        <div className="mb-6 flex items-center gap-2 rounded-lg border border-green-200 bg-green-50 p-3 text-sm text-green-700">
+          <CircleCheck size={18} className="shrink-0" />
+          <p>{message}</p>
         </div>
       )}
-      <main className="container mx-auto px-4 py-8">
-        <h1 className="text-center mb-8">マイページ</h1>
 
-        <div className="grid md:grid-cols-2 gap-8 max-w-2xl mx-auto">
-          <Link href="/account/edit" className={menuItemStyle}>
-            <div className="flex flex-col text-left">
-              <h2 className="mt-0 font-medium">会員情報の編集</h2>
-              <p className="text-gray-600">氏名やメールアドレスを編集できます</p>
-            </div>
-          </Link>
+      <div className="grid gap-4 md:grid-cols-2">
+        <Link href="/account/edit" className={menuItemStyle}>
+          <MenuItemContent
+            icon={UserPen}
+            title="会員情報の編集"
+            description="氏名やメールアドレスを編集できます"
+          />
+        </Link>
 
-          <Link href="/account/password" className={menuItemStyle}>
-            <div className="flex flex-col text-left">
-              <h2 className="mt-0 font-medium">パスワード変更</h2>
-              <p className="text-gray-600">パスワードを変更できます</p>
-            </div>
-          </Link>
+        <Link href="/account/password" className={menuItemStyle}>
+          <MenuItemContent
+            icon={KeyRound}
+            title="パスワード変更"
+            description="パスワードを変更できます"
+          />
+        </Link>
 
-          <form method="POST" action="/api/auth/logout">
-            <button type="submit" className={menuItemStyle}>
-              <div className="flex flex-col text-left">
-                <h2 className="mt-0 font-medium">ログアウト</h2>
-                <p className="text-gray-600">ログアウトします</p>
-              </div>
-            </button>
-          </form>
-        </div>
-      </main>
-    </>
+        <form method="POST" action="/api/auth/logout">
+          <button type="submit" className={menuItemStyle}>
+            <MenuItemContent icon={LogOut} title="ログアウト" description="ログアウトします" />
+          </button>
+        </form>
+      </div>
+    </main>
   );
 }

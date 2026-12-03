@@ -21,7 +21,7 @@ export default function SideMenu({ onResetPage }: SideMenuProps) {
   const pathname = usePathname();
 
   return (
-    <aside className="w-56 shrink-0 border-r bg-gray-50 p-4">
+    <aside className="w-56 shrink-0 border-r border-gray-200 bg-white p-4">
       <h1 className="text-lg font-bold mb-6 px-2">家計管理</h1>
 
       <nav>
@@ -44,7 +44,7 @@ export default function SideMenu({ onResetPage }: SideMenuProps) {
                     }
                   }}
                   className={`flex items-center gap-2 rounded-lg px-3 py-2 ${
-                    isActive ? 'bg-blue-600 text-white' : 'text-gray-700 hover:bg-gray-200'
+                    isActive ? 'bg-blue-600 text-white' : 'text-gray-700 hover:bg-gray-100'
                   }`}
                 >
                   <Icon size={18} />

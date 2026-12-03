@@ -4,6 +4,7 @@ import type { Budget } from '@/types/budget';
 import type { Expense } from '@/types/expense';
 import type { Category } from '@/types/category';
 import type { EntryType } from '@/types/entry';
+import { cardStyle } from '@/lib/styles';
 
 type DailyEntryListProps = {
   selectedDate: string | null;
@@ -33,7 +34,7 @@ export default function DailyEntryList({
         {selectedDate && (
           <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-1">
             {/* 予算 */}
-            <div className="border rounded-lg p-4">
+            <div className={`${cardStyle} p-4`}>
               <div className="flex items-center justify-between mb-3">
                 <h4 className="font-bold text-blue-600">予算</h4>
 
@@ -76,7 +77,7 @@ export default function DailyEntryList({
             </div>
 
             {/* 支出 */}
-            <div className="border rounded-lg p-4">
+            <div className={`${cardStyle} p-4`}>
               <div className="flex items-center justify-between mb-3">
                 <h4 className="font-bold text-red-500">支出</h4>
 

@@ -2,15 +2,10 @@
 
 import { useState } from 'react';
 import { useRouter } from 'next/navigation';
-import Link from 'next/link'; // 会員登録ページへのリンク用
-import {
-  fieldStyle,
-  formCardStyle,
-  inputStyle,
-  labelStyle,
-  linkStyle,
-  primaryButtonStyle,
-} from '@/lib/formStyles';
+import { Lock, Mail } from 'lucide-react';
+import FormError from '@/components/common/FormError';
+import TextField from '@/components/common/TextField';
+import { primaryButtonStyle } from '@/lib/styles';
 
 // ログインフォーム
 export default function LoginForm() {
@@ -55,33 +50,31 @@ export default function LoginForm() {
   };
 
   return (
-    <>
-      {errorMessage && <p className="text-red-600 text-center mb-4">{errorMessage}</p>}
-      <form onSubmit={handleSubmit} className={formCardStyle}>
-        <div className={fieldStyle}>
-          <label className={labelStyle} htmlFor="email">
-            メールアドレス
-          </label>
-          <input type="email" id="email" name="email" required className={inputStyle} />
-        </div>
+    <form onSubmit={handleSubmit}>
+      <FormError message={errorMessage} />
 
-        <div className={fieldStyle}>
-          <label className={labelStyle} htmlFor="password">
-            パスワード
-          </label>
-          <input type="password" id="password" name="password" required className={inputStyle} />
-        </div>
+      <TextField
+        label="メールアドレス"
+        name="email"
+        icon={Mail}
+        type="email"
+        required
+        autoComplete="email"
+        placeholder="example@mail.com"
+      />
+      <TextField
+        label="パスワード"
+        name="password"
+        icon={Lock}
+        type="password"
+        required
+        autoComplete="current-password"
+        placeholder="パスワードを入力"
+      />
 
-        <button type="submit" className={`w-full mt-2 ${primaryButtonStyle}`}>
-          ログイン
-        </button>
-
-        <div className="text-center mt-4">
-          <Link href="/register" className={linkStyle}>
-            会員登録はこちら
-          </Link>
-        </div>
-      </form>
-    </>
+      <button type="submit" className={`mt-2 w-full ${primaryButtonStyle}`}>
+        ログイン
+      </button>
+    </form>
   );
 }

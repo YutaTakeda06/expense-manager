@@ -8,7 +8,7 @@ import {
   labelStyle,
   primaryButtonStyle,
   secondaryButtonStyle,
-} from '@/lib/formStyles';
+} from '@/lib/styles';
 import type { Budget } from '@/types/budget';
 import type { Category } from '@/types/category';
 import type { Expense } from '@/types/expense';

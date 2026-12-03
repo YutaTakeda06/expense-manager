@@ -10,7 +10,7 @@ import ReserveBudgetModal from '@/components/calendar/ReserveBudgetModal';
 import DataLoadStatus from '@/components/common/DataLoadStatus';
 import { useFetchExpenseData } from '@/hooks/useFetchExpenseData';
 import { useHolidays } from '@/hooks/useHolidays';
-import { secondaryButtonStyle } from '@/lib/formStyles';
+import { secondaryButtonStyle } from '@/lib/styles';
 import { calcDailyTotals, calcMonthlySummary, toMonthKey } from '@/lib/calendarSummary';
 import { createEntry, deleteEntry, saveReserveBudget, updateEntry } from '@/lib/expenseApi';
 import type { Budget } from '@/types/budget';

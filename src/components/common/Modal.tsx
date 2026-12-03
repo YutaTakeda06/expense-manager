@@ -9,9 +9,9 @@ type ModalProps = {
 // 表示・非表示は呼び出し側で切り替える
 export default function Modal({ title, children }: ModalProps) {
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4">
-      <div className="w-full max-w-md rounded-lg bg-white p-6 shadow-lg">
-        <h3 className="mb-2 text-xl font-bold">{title}</h3>
+    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4 backdrop-blur-sm">
+      <div className="w-full max-w-md rounded-2xl bg-white p-6 shadow-xl">
+        <h3 className="mb-2 text-xl font-bold text-gray-900">{title}</h3>
         {children}
       </div>
     </div>

@@ -4,7 +4,7 @@ import { useState } from 'react';
 import DataLoadStatus from '@/components/common/DataLoadStatus';
 import { useFetchExpenseData } from '@/hooks/useFetchExpenseData';
 import { CATEGORY_NAME_MAX_LENGTH } from '@/lib/categoryRequest';
-import { inputStyle, primaryButtonStyle } from '@/lib/formStyles';
+import { cardStyle, inputStyle, pageTitleStyle, primaryButtonStyle } from '@/lib/styles';
 import { createCategory, deleteCategory, updateCategory } from '@/lib/expenseApi';
 
 export default function CategoryManager() {
@@ -143,7 +143,7 @@ export default function CategoryManager() {
 
   return (
     <div className="w-full max-w-2xl mx-auto">
-      <h2 className="text-2xl font-bold mb-6">カテゴリ管理</h2>
+      <h1 className={pageTitleStyle}>カテゴリ管理</h1>
 
       {/* 追加フォーム */}
       <form
@@ -151,7 +151,7 @@ export default function CategoryManager() {
           e.preventDefault();
           handleAdd();
         }}
-        className="flex gap-2 mb-6"
+        className={`${cardStyle} mb-6 flex gap-2 p-4`}
       >
         <input
           type="text"
@@ -169,12 +169,12 @@ export default function CategoryManager() {
 
       {/* カテゴリ一覧 */}
       {categories.length > 0 ? (
-        <ul className="border rounded-lg divide-y">
+        <ul className={`${cardStyle} divide-y divide-gray-100`}>
           {categories.map((category) => {
             const usageCount = getUsageCount(category.id);
 
             return (
-              <li key={category.id} className="flex items-center gap-2 p-3">
+              <li key={category.id} className="flex items-center gap-2 px-4 py-3">
                 {editingId === category.id ? (
                   // 編集中
                   <form

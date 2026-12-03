@@ -2,6 +2,7 @@
 
 import { Wallet } from 'lucide-react';
 import type { MonthlySummary } from '@/lib/calendarSummary';
+import { cardStyle, clickableCardStyle } from '@/lib/styles';
 
 type BudgetExpenseSummaryProps = {
   // 表示月の集計結果
@@ -31,13 +32,13 @@ export default function BudgetExpenseSummary({
         {/* 1段目 */}
         <div className="grid grid-cols-2 gap-4">
           {/* 予算合計 */}
-          <div className="p-4 border rounded-lg text-center">
+          <div className={`${cardStyle} p-4 text-center`}>
             <p className="text-sm text-gray-500">予算合計（予備費含む）</p>
             <p className="text-xl font-bold text-blue-600">{totalBudget.toLocaleString()}円</p>
           </div>
 
           {/* 支出合計 */}
-          <div className="p-4 border rounded-lg text-center">
+          <div className={`${cardStyle} p-4 text-center`}>
             <p className="text-sm text-gray-500">支出合計</p>
             <p className="text-xl font-bold text-red-500">{expense.toLocaleString()}円</p>
           </div>
@@ -46,7 +47,7 @@ export default function BudgetExpenseSummary({
         {/* 2段目 */}
         <div className="grid grid-cols-2 gap-4">
           {/* 通常予算残額 */}
-          <div className="p-4 border rounded-lg text-center">
+          <div className={`${cardStyle} p-4 text-center`}>
             <p className="text-sm text-gray-500">通常予算残額</p>
 
             <p
@@ -66,7 +67,7 @@ export default function BudgetExpenseSummary({
           <button
             type="button"
             onClick={onOpenReserveModal}
-            className="p-4 border rounded-lg text-center hover:bg-gray-100 transition"
+            className={`${clickableCardStyle} p-4 text-center`}
           >
             <div className="flex items-center justify-center gap-1 text-gray-500">
               <Wallet size={16} />
