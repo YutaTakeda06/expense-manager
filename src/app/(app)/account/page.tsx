@@ -1,3 +1,4 @@
+import type { Metadata } from 'next';
 import Link from 'next/link';
 import {
   ChevronRight,
@@ -8,6 +9,9 @@ import {
   type LucideIcon,
 } from 'lucide-react';
 import { clickableCardStyle, pageTitleStyle } from '@/lib/shared/styles';
+
+// タブのタイトル（後ろに「 | アプリ名」が付く）
+export const metadata: Metadata = { title: 'マイページ' };
 
 // メニュー項目の中身（アイコン・見出し・説明）
 function MenuItemContent({

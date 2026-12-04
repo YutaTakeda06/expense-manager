@@ -1,4 +1,8 @@
+import type { Metadata } from 'next';
 import Calendar from '@/components/calendar/Calendar';
+
+// タブのタイトル（後ろに「 | アプリ名」が付く）
+export const metadata: Metadata = { title: 'カレンダー' };
 
 export default function CalendarPage() {
   return (

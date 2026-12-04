@@ -1,6 +1,7 @@
 import type { Metadata } from 'next';
 import { Geist, Geist_Mono } from 'next/font/google';
 import './globals.css';
+import { APP_NAME } from '@/lib/shared/appInfo';
 
 const geistSans = Geist({
   variable: '--font-geist-sans',
@@ -13,7 +14,11 @@ const geistMono = Geist_Mono({
 });
 
 export const metadata: Metadata = {
-  title: '予算家計簿',
+  // 各ページは metadata の title に画面名だけを書く（タブには「カレンダー | 予算家計簿」のように出る）
+  title: {
+    template: `%s | ${APP_NAME}`,
+    default: APP_NAME, // 画面名を付けていないページのタイトル
+  },
   description: '予算と支出をカレンダーで管理する家計簿アプリ',
 };
 

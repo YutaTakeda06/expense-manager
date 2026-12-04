@@ -3,6 +3,7 @@
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { CalendarDays, CircleUser, Tags, type LucideIcon } from 'lucide-react';
+import { APP_NAME } from '@/lib/shared/appInfo';
 import { APP_PAGES, isPageOrChild, type AppPageHref } from '@/lib/shared/appPages';
 
 // 画面ごとのメニューのアイコン
@@ -24,7 +25,7 @@ export default function SideMenu({ onResetPage }: SideMenuProps) {
 
   return (
     <aside className="w-56 shrink-0 border-r border-gray-200 bg-white p-4">
-      <h1 className="text-lg font-bold mb-6 px-2">家計管理</h1>
+      <h1 className="text-lg font-bold mb-6 px-2">{APP_NAME}</h1>
 
       <nav>
         <ul className="space-y-1">

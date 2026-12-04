@@ -1,4 +1,8 @@
+import type { Metadata } from 'next';
 import ErrorView from '@/components/common/ErrorView';
+
+// タブのタイトル（後ろに「 | アプリ名」が付く）
+export const metadata: Metadata = { title: 'ページが見つかりません' };
 
 // 存在しない URL を開いたときの表示
 export default function NotFound() {

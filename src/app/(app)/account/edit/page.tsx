@@ -1,8 +1,12 @@
+import type { Metadata } from 'next';
 import { UserPen } from 'lucide-react';
 import BackLink from '@/components/common/BackLink';
 import FormCard from '@/components/common/FormCard';
 import UserEditForm from '@/app/(app)/account/edit/UserEditForm';
 import { getAuthUser } from '@/lib/server/auth';
+
+// タブのタイトル（後ろに「 | アプリ名」が付く）
+export const metadata: Metadata = { title: '会員情報の編集' };
 
 // 会員情報の編集ページ
 export default async function UserEditPage() {

@@ -1,9 +1,13 @@
+import type { Metadata } from 'next';
 import Link from 'next/link';
 import { LogIn } from 'lucide-react';
 import FormCard from '@/components/common/FormCard';
 import LoginForm from '@/app/(auth)/login/LoginForm';
 import { getSafeRedirectPath } from '@/lib/shared/appPages';
 import { linkStyle } from '@/lib/shared/styles';
+
+// タブのタイトル（後ろに「 | アプリ名」が付く）
+export const metadata: Metadata = { title: 'ログイン' };
 
 // ログインページ
 // ・?redirect=...：ログイン後に戻る画面（アプリ内のログイン後の画面だけ許可する）

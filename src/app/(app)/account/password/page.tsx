@@ -1,8 +1,12 @@
+import type { Metadata } from 'next';
 import { KeyRound } from 'lucide-react';
 import BackLink from '@/components/common/BackLink';
 import FormCard from '@/components/common/FormCard';
 import { PASSWORD_MIN_LENGTH } from '@/lib/shared/validationRules';
 import PasswordChangeForm from '@/app/(app)/account/password/PasswordChangeForm';
+
+// タブのタイトル（後ろに「 | アプリ名」が付く）
+export const metadata: Metadata = { title: 'パスワード変更' };
 
 // パスワード変更ページ
 export default function PasswordChangePage() {
