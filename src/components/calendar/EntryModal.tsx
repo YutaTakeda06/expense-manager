@@ -1,6 +1,7 @@
 'use client';
 
 import { useState } from 'react';
+import Link from 'next/link';
 import FormError from '@/components/common/FormError';
 import Modal from '@/components/common/Modal';
 import ModalFooter from '@/components/common/ModalFooter';
@@ -8,7 +9,7 @@ import SelectField from '@/components/common/SelectField';
 import TextField from '@/components/common/TextField';
 import { BUDGET_TYPE_OPTIONS, DEFAULT_BUDGET_TYPE } from '@/lib/shared/budgetTypes';
 import { ENTRY_TYPES } from '@/lib/shared/entryTypes';
-import { dangerButtonStyle } from '@/lib/shared/styles';
+import { dangerButtonStyle, linkStyle } from '@/lib/shared/styles';
 import {
   ENTRY_AMOUNT_MIN,
   getAmountErrorMessage,
@@ -53,8 +54,10 @@ export default function EntryModal({
   const [categoryId, setCategoryId] = useState(
     editingItem?.categoryId != null ? String(editingItem.categoryId) : '',
   );
-  const [amount, setAmount] = useState(editingItem ? String(editingItem.amount) : '');
-  const [memo, setMemo] = useState(editingItem?.memo ?? '');
+  const initialAmount = editingItem ? String(editingItem.amount) : '';
+  const initialMemo = editingItem?.memo ?? '';
+  const [amount, setAmount] = useState(initialAmount);
+  const [memo, setMemo] = useState(initialMemo);
   const [budgetType, setBudgetType] = useState<BudgetType>(
     editingItem && 'budgetType' in editingItem ? editingItem.budgetType : DEFAULT_BUDGET_TYPE,
   );
@@ -70,6 +73,15 @@ export default function EntryModal({
       label: category.categoryName,
     })),
   ];
+
+  // カテゴリ管理へのリンク（画面を移ると入力中の内容は消えるため、金額・メモを入力していたら確認する）
+  const handleNavigateToCategories = (e: { preventDefault: () => void }) => {
+    const hasUnsavedInput = amount !== initialAmount || memo !== initialMemo;
+
+    if (hasUnsavedInput && !confirm('入力中の内容は保存されません。カテゴリ管理に移動しますか？')) {
+      e.preventDefault();
+    }
+  };
 
   // 保存ボタン
   const handleSave = () => {
@@ -106,6 +118,15 @@ export default function EntryModal({
         options={categoryOptions}
         value={categoryId}
         onChange={(e) => setCategoryId(e.target.value)}
+        labelEnd={
+          <Link
+            href="/categories"
+            onNavigate={handleNavigateToCategories}
+            className={`text-sm ${linkStyle}`}
+          >
+            カテゴリを管理
+          </Link>
+        }
       />
 
       <TextField

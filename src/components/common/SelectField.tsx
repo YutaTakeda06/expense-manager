@@ -1,4 +1,4 @@
-import type { SelectHTMLAttributes } from 'react';
+import type { ReactNode, SelectHTMLAttributes } from 'react';
 import FormField from '@/components/common/FormField';
 import { inputStyle } from '@/lib/shared/styles';
 
@@ -12,12 +12,19 @@ type SelectFieldProps = Omit<SelectHTMLAttributes<HTMLSelectElement>, 'id' | 'cl
   label: string;
   name: string; // id にも同じ値を使う（ラベルとセレクトボックスを結び付けるため）
   options: SelectOption[];
+  labelEnd?: ReactNode; // ラベルの行の右端に置くもの（リンクなど。任意）
 };
 
 // ラベル付きのセレクトボックス（value・onChange などの属性はそのまま select に渡す）
-export default function SelectField({ label, name, options, ...selectProps }: SelectFieldProps) {
+export default function SelectField({
+  label,
+  name,
+  options,
+  labelEnd,
+  ...selectProps
+}: SelectFieldProps) {
   return (
-    <FormField label={label} htmlFor={name}>
+    <FormField label={label} htmlFor={name} labelEnd={labelEnd}>
       <select {...selectProps} id={name} name={name} className={inputStyle}>
         {options.map((option) => (
           <option key={option.value} value={option.value}>
