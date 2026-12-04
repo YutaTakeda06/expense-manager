@@ -2,6 +2,7 @@
 
 import { Wallet } from 'lucide-react';
 import type { MonthlySummary } from '@/lib/shared/calendarSummary';
+import { formatYen } from '@/lib/shared/format';
 import { cardStyle, clickableCardStyle } from '@/lib/shared/styles';
 
 type BudgetExpenseSummaryProps = {
@@ -34,13 +35,13 @@ export default function BudgetExpenseSummary({
           {/* 予算合計 */}
           <div className={`${cardStyle} p-4 text-center`}>
             <p className="text-sm text-gray-500">予算合計（予備費含む）</p>
-            <p className="text-xl font-bold text-blue-600">{totalBudget.toLocaleString()}円</p>
+            <p className="text-xl font-bold text-blue-600">{formatYen(totalBudget)}</p>
           </div>
 
           {/* 支出合計 */}
           <div className={`${cardStyle} p-4 text-center`}>
             <p className="text-sm text-gray-500">支出合計</p>
-            <p className="text-xl font-bold text-red-500">{expense.toLocaleString()}円</p>
+            <p className="text-xl font-bold text-red-500">{formatYen(expense)}</p>
           </div>
         </div>
 
@@ -55,11 +56,11 @@ export default function BudgetExpenseSummary({
                 normalRemainingBudget < 0 ? 'text-red-500' : 'text-blue-600'
               }`}
             >
-              {normalRemainingBudget.toLocaleString()}円
+              {formatYen(normalRemainingBudget)}
             </p>
 
             <p className="text-xs text-gray-400 mt-1">
-              {budget.toLocaleString()}円 − {normalExpense.toLocaleString()}円
+              {formatYen(budget)} − {formatYen(normalExpense)}
             </p>
           </div>
 
@@ -79,11 +80,11 @@ export default function BudgetExpenseSummary({
                 reserveRemainingBudget < 0 ? 'text-red-500' : 'text-green-600'
               }`}
             >
-              {reserveRemainingBudget.toLocaleString()}円
+              {formatYen(reserveRemainingBudget)}
             </p>
 
             <p className="text-xs text-gray-400 mt-1">
-              {reserveBudget.toLocaleString()}円 − {reserveExpense.toLocaleString()}円
+              {formatYen(reserveBudget)} − {formatYen(reserveExpense)}
             </p>
           </button>
         </div>

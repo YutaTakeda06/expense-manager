@@ -22,9 +22,19 @@ export async function getAuthUser(): Promise<AuthUser | null> {
     return null;
   }
 
-  // トークン検証結果を取得
-  const user = (await verifyToken(token)) as AuthUser | null;
-  return user;
+  // トークンを検証し、中身（ペイロード）が想定どおりの形かも確認する
+  // ※形が違う（古い形式のトークンなど）場合はログインしていない扱いにする
+  const payload = await verifyToken(token);
+  if (
+    !payload ||
+    typeof payload.userId !== 'number' ||
+    typeof payload.name !== 'string' ||
+    typeof payload.email !== 'string'
+  ) {
+    return null;
+  }
+
+  return { userId: payload.userId, name: payload.name, email: payload.email };
 }
 
 // レスポンスにトークンのクッキーを設定（ログイン時・会員情報の更新時）

@@ -1,23 +1,22 @@
 'use client'; // クライアント（ブラウザ）側で動作
 
 import { useRouter } from 'next/navigation';
-import { useState } from 'react';
 import { KeyRound, Lock } from 'lucide-react';
 import FormError from '@/components/common/FormError';
+import SubmitButton from '@/components/common/SubmitButton';
 import TextField from '@/components/common/TextField';
-import { getErrorMessage } from '@/lib/client/apiClient';
+import { useAsyncAction } from '@/hooks/useAsyncAction';
 import { changePassword } from '@/lib/client/userApi';
-import { primaryButtonStyle } from '@/lib/shared/styles';
 import { PASSWORD_MIN_LENGTH } from '@/lib/shared/validationRules';
 
 // パスワード変更フォーム
 export default function PasswordChangeForm() {
   const router = useRouter();
-  const [errorMessage, setErrorMessage] = useState('');
+  // 送信処理（送信中はボタンを押せなくし、失敗したら errorMessage に入れて表示する）
+  const { isSubmitting, errorMessage, setErrorMessage, run } = useAsyncAction();
 
   const handleSubmit = async (e: React.SubmitEvent<HTMLFormElement>) => {
     e.preventDefault(); // デフォルトの送信動作をキャンセル
-    setErrorMessage(''); // 送信前にエラーをクリア
 
     const formData = new FormData(e.currentTarget);
     const oldPassword = formData.get('oldPassword') as string;
@@ -34,14 +33,11 @@ export default function PasswordChangeForm() {
       return;
     }
 
-    try {
-      await changePassword(oldPassword, newPassword);
-      // 変更成功時はマイページへ
-      router.push('/account?password-changed=1');
-    } catch (error) {
-      // 変更失敗時はエラー情報を表示
-      setErrorMessage(getErrorMessage(error));
-    }
+    const ok = await run(() => changePassword(oldPassword, newPassword));
+    if (!ok) return;
+
+    // 変更成功時はマイページへ
+    router.push('/account?password-changed=1');
   };
 
   return (
@@ -78,9 +74,7 @@ export default function PasswordChangeForm() {
         placeholder="もう一度入力してください"
       />
 
-      <button type="submit" className={`mt-2 w-full ${primaryButtonStyle}`}>
-        変更する
-      </button>
+      <SubmitButton label="変更する" isSubmitting={isSubmitting} />
     </form>
   );
 }

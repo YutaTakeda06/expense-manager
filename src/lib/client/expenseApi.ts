@@ -1,12 +1,7 @@
 import 'client-only';
 import { apiRequest } from '@/lib/client/apiClient';
-import type { EntryFormValues, EntryType } from '@/types/entry';
-
-// 予算・支出の API のパス
-const ENTRY_API_PATH: Record<EntryType, string> = {
-  budget: '/api/budgets',
-  expense: '/api/expenses',
-};
+import { ENTRY_TYPES, type EntryType } from '@/lib/shared/entryTypes';
+import type { EntryFormValues } from '@/types/entry';
 
 // 予算・支出を追加し、追加したIDを返す
 export async function createEntry(
@@ -14,7 +9,7 @@ export async function createEntry(
   date: string,
   values: EntryFormValues,
 ): Promise<number> {
-  const { id } = await apiRequest<{ id: number }>(ENTRY_API_PATH[type], {
+  const { id } = await apiRequest<{ id: number }>(ENTRY_TYPES[type].apiPath, {
     method: 'POST',
     body: { date, ...values },
   });
@@ -28,12 +23,15 @@ export async function updateEntry(
   date: string,
   values: EntryFormValues,
 ): Promise<void> {
-  await apiRequest(`${ENTRY_API_PATH[type]}/${id}`, { method: 'PUT', body: { date, ...values } });
+  await apiRequest(`${ENTRY_TYPES[type].apiPath}/${id}`, {
+    method: 'PUT',
+    body: { date, ...values },
+  });
 }
 
 // 予算・支出を削除
 export async function deleteEntry(type: EntryType, id: number): Promise<void> {
-  await apiRequest(`${ENTRY_API_PATH[type]}/${id}`, { method: 'DELETE' });
+  await apiRequest(`${ENTRY_TYPES[type].apiPath}/${id}`, { method: 'DELETE' });
 }
 
 // カテゴリを追加し、追加したIDを返す

@@ -31,5 +31,17 @@ export const secondaryButtonStyle =
 export const dangerButtonStyle =
   'px-4 py-2 text-red-600 border border-red-600 rounded-lg transition hover:bg-red-50 disabled:opacity-50 disabled:cursor-not-allowed';
 
+// 明細の種類ごとの色（text：見出し・金額の文字色、outlineButton：「＋追加」ボタン）
+export const entryColorStyles = {
+  budget: {
+    text: 'text-blue-600',
+    outlineButton: 'text-blue-600 border-blue-600 hover:bg-blue-50',
+  },
+  expense: {
+    text: 'text-red-500',
+    outlineButton: 'text-red-500 border-red-500 hover:bg-red-50',
+  },
+} as const;
+
 // テキストリンク
 export const linkStyle = 'text-blue-600 font-medium hover:underline';

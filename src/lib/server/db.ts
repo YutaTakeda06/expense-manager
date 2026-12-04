@@ -17,17 +17,14 @@ const dbConfig = {
 const pool = mysql.createPool(dbConfig);
 
 // SQL文を実行
+// ※エラーはそのまま呼び出し元に投げる（ログは API の withErrorHandling でまとめて出す。
+//   UNIQUE 制約違反など、呼び出し元で想定して処理するエラーはログに出さないため）
 export async function executeQuery<T = unknown>(
   sql: string,
   params: (string | number | null)[] = [],
 ): Promise<T[]> {
-  try {
-    const [rows] = await pool.execute(sql, params);
-    return rows as T[];
-  } catch (err) {
-    console.error('SQL実行エラー：', err);
-    throw err; // エラーを呼び出し元に投げる
-  }
+  const [rows] = await pool.execute(sql, params);
+  return rows as T[];
 }
 
 // INSERT・UPDATE・DELETE を実行し、実行結果（追加したID・変更した行数など）を返す
@@ -35,13 +32,8 @@ export async function executeMutation(
   sql: string,
   params: (string | number | null)[] = [],
 ): Promise<ResultSetHeader> {
-  try {
-    const [result] = await pool.execute<ResultSetHeader>(sql, params);
-    return result;
-  } catch (err) {
-    console.error('SQL実行エラー：', err);
-    throw err; // エラーを呼び出し元に投げる
-  }
+  const [result] = await pool.execute<ResultSetHeader>(sql, params);
+  return result;
 }
 
 // MySQL のエラー番号

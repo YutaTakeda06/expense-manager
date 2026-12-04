@@ -8,11 +8,15 @@ import EntryModal from '@/components/calendar/EntryModal';
 import ReserveBudgetModal from '@/components/calendar/ReserveBudgetModal';
 
 import DataLoadStatus from '@/components/common/DataLoadStatus';
+import FormError from '@/components/common/FormError';
+import { useAsyncAction } from '@/hooks/useAsyncAction';
 import { useFetchExpenseData } from '@/hooks/useFetchExpenseData';
 import { useHolidays } from '@/hooks/useHolidays';
 import { secondaryButtonStyle } from '@/lib/shared/styles';
-import { calcDailyTotals, calcMonthlySummary, toMonthKey } from '@/lib/shared/calendarSummary';
-import { getErrorMessage } from '@/lib/client/apiClient';
+import { calcDailyTotals, calcMonthlySummary } from '@/lib/shared/calendarSummary';
+import { toMonthKey } from '@/lib/shared/format';
+import { removeById, upsertById } from '@/lib/shared/listUtils';
+import { getErrorMessage, isNotFoundError } from '@/lib/client/apiClient';
 import { createEntry, deleteEntry, saveReserveBudget, updateEntry } from '@/lib/client/expenseApi';
 import type { Budget } from '@/types/budget';
 import type { Expense } from '@/types/expense';
@@ -30,6 +34,7 @@ export default function Calendar() {
   const {
     isLoading,
     loadError,
+    reload,
     categories,
     budgetList,
     setBudgetList,
@@ -46,14 +51,18 @@ export default function Calendar() {
   const [isReserveModalOpen, setIsReserveModalOpen] = useState(false);
   // 予算・支出フォームの表示状態（null の場合は閉じている）
   const [entryModal, setEntryModal] = useState<EntryModalState | null>(null);
+  // 保存・削除の API 呼び出し（処理中はモーダルのボタンを押せなくし、失敗したらモーダル内に表示）
+  const { isSubmitting, errorMessage, clearError, run } = useAsyncAction();
+  // 画面上部に出すお知らせ（編集しようとしたデータが既に削除されていた場合など）
+  const [notice, setNotice] = useState('');
 
   // 表示する年月を取得
   const year = currentDate.getFullYear();
   const month = currentDate.getMonth() + 1;
   const currentMonth = toMonthKey(year, month);
 
-  // 表示中の年の祝日
-  const holidays = useHolidays(year);
+  // 表示中の年の祝日（取得できなかった場合は祝日なしで表示し、その旨を知らせる）
+  const { holidays, hasError: hasHolidayError } = useHolidays(year);
 
   // 日付ごとの集計・表示月の集計
   const dailyTotals = calcDailyTotals(budgetList, expenseList);
@@ -78,14 +87,45 @@ export default function Calendar() {
     setCurrentDate(new Date(year, month, 1));
   };
 
+  // 予算・支出フォームを開く（前回のエラー・お知らせは消す）
+  const openEntryModal = (state: EntryModalState) => {
+    clearError();
+    setNotice('');
+    setEntryModal(state);
+  };
+
+  // 予備費フォームを開く（前回のエラー・お知らせは消す）
+  const openReserveModal = () => {
+    clearError();
+    setNotice('');
+    setIsReserveModalOpen(true);
+  };
+
+  // 予算・支出を一覧から取り除く
+  const removeEntryFromList = (type: EntryType, id: number) => {
+    if (type === 'budget') {
+      setBudgetList((prev) => removeById(prev, id));
+    } else {
+      setExpenseList((prev) => removeById(prev, id));
+    }
+  };
+
+  // 編集・削除しようとしたデータが既に無かった（404）場合
+  // （別のタブなどで削除済み）は、一覧から取り除いてフォームを閉じ、お知らせを出す
+  const handleEntryNotFound = (type: EntryType, id: number) => (error: unknown) => {
+    if (!isNotFoundError(error)) return;
+
+    removeEntryFromList(type, id);
+    setEntryModal(null);
+    setNotice(
+      `${getErrorMessage(error)}別の画面などで削除された可能性があるため、一覧から取り除きました。`,
+    );
+  };
+
   // 予備費を保存（DB に保存してから画面に反映）
   const handleSaveReserveBudget = async (amount: number) => {
-    try {
-      await saveReserveBudget(currentMonth, amount);
-    } catch (error) {
-      alert(getErrorMessage(error));
-      return;
-    }
+    const ok = await run(() => saveReserveBudget(currentMonth, amount));
+    if (!ok) return;
 
     setReserveBudgetValues((prev) => ({
       ...prev,
@@ -103,29 +143,25 @@ export default function Calendar() {
     const date = selectedDate;
 
     // 追加の場合は DB で採番された ID を使う
-    let id: number;
-    try {
-      if (editingItem) {
-        await updateEntry(type, editingItem.id, date, values);
-        id = editingItem.id;
-      } else {
-        id = await createEntry(type, date, values);
-      }
-    } catch (error) {
-      alert(getErrorMessage(error));
-      return;
-    }
+    let id = editingItem?.id ?? 0;
+    const ok = await run(
+      async () => {
+        if (editingItem) {
+          await updateEntry(type, editingItem.id, date, values);
+        } else {
+          id = await createEntry(type, date, values);
+        }
+      },
+      { onError: editingItem ? handleEntryNotFound(type, editingItem.id) : undefined },
+    );
+    if (!ok) return;
 
+    // 一覧に追加（編集時は同じ id のデータを置き換え）
+    const entry: Budget = { id, date, amount, categoryId, memo };
     if (type === 'budget') {
-      const budget: Budget = { id, date, amount, categoryId, memo };
-      setBudgetList((prev) =>
-        editingItem ? prev.map((item) => (item.id === id ? budget : item)) : [...prev, budget],
-      );
+      setBudgetList((prev) => upsertById(prev, entry));
     } else {
-      const expense: Expense = { id, date, amount, categoryId, memo, budgetType };
-      setExpenseList((prev) =>
-        editingItem ? prev.map((item) => (item.id === id ? expense : item)) : [...prev, expense],
-      );
+      setExpenseList((prev) => upsertById(prev, { ...entry, budgetType }));
     }
 
     setEntryModal(null);
@@ -141,25 +177,18 @@ export default function Calendar() {
 
     const { type, editingItem } = entryModal;
 
-    try {
-      await deleteEntry(type, editingItem.id);
-    } catch (error) {
-      alert(getErrorMessage(error));
-      return;
-    }
+    const ok = await run(() => deleteEntry(type, editingItem.id), {
+      onError: handleEntryNotFound(type, editingItem.id),
+    });
+    if (!ok) return;
 
-    if (type === 'budget') {
-      setBudgetList((prev) => prev.filter((budget) => budget.id !== editingItem.id));
-    } else {
-      setExpenseList((prev) => prev.filter((expense) => expense.id !== editingItem.id));
-    }
-
+    removeEntryFromList(type, editingItem.id);
     setEntryModal(null);
   };
 
   // API からの読み込み中・失敗時
   if (isLoading || loadError) {
-    return <DataLoadStatus isLoading={isLoading} loadError={loadError} />;
+    return <DataLoadStatus isLoading={isLoading} loadError={loadError} onRetry={reload} />;
   }
 
   return (
@@ -172,6 +201,8 @@ export default function Calendar() {
           year={year}
           month={month}
           initialAmount={monthlySummary.reserveBudget}
+          isSubmitting={isSubmitting}
+          errorMessage={errorMessage}
           onSave={handleSaveReserveBudget}
           onClose={() => setIsReserveModalOpen(false)}
         />
@@ -184,6 +215,8 @@ export default function Calendar() {
           date={selectedDate}
           editingItem={entryModal.editingItem}
           categories={categories}
+          isSubmitting={isSubmitting}
+          errorMessage={errorMessage}
           onSave={handleSaveEntry}
           onDelete={handleDeleteEntry}
           onClose={() => setEntryModal(null)}
@@ -192,11 +225,11 @@ export default function Calendar() {
 
       {/* 左列：月間合計・年月切り替え・カレンダー */}
       <div className="flex flex-col min-w-0 lg:flex-1 lg:min-h-0">
+        {/* お知らせ（データが既に削除されていた場合など） */}
+        <FormError message={notice} />
+
         {/* 月間合計 */}
-        <BudgetExpenseSummary
-          summary={monthlySummary}
-          onOpenReserveModal={() => setIsReserveModalOpen(true)}
-        />
+        <BudgetExpenseSummary summary={monthlySummary} onOpenReserveModal={openReserveModal} />
 
         {/* 年月・月切り替え */}
         <div className="flex items-center justify-between mb-4">
@@ -204,9 +237,16 @@ export default function Calendar() {
             前月
           </button>
 
-          <h2 className="text-2xl font-bold">
-            {year}年{month}月
-          </h2>
+          <div className="text-center">
+            <h2 className="text-2xl font-bold">
+              {year}年{month}月
+            </h2>
+            {hasHolidayError && (
+              <p className="text-xs text-gray-500">
+                祝日を取得できなかったため、祝日は表示していません。
+              </p>
+            )}
+          </div>
 
           <button onClick={handleNextMonth} className={secondaryButtonStyle}>
             翌月
@@ -231,8 +271,8 @@ export default function Calendar() {
           selectedBudgets={selectedBudgets}
           selectedExpenses={selectedExpenses}
           categories={categories}
-          onOpenEntryModal={(type) => setEntryModal({ type, editingItem: null })}
-          onOpenEditModal={(type, item) => setEntryModal({ type, editingItem: item })}
+          onOpenEntryModal={(type) => openEntryModal({ type, editingItem: null })}
+          onOpenEditModal={(type, item) => openEntryModal({ type, editingItem: item })}
         />
       </div>
     </div>

@@ -1,23 +1,27 @@
 'use client'; // クライアント（ブラウザ）側で動作
 
-import { useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { Lock, Mail } from 'lucide-react';
 import FormError from '@/components/common/FormError';
+import SubmitButton from '@/components/common/SubmitButton';
 import TextField from '@/components/common/TextField';
-import { getErrorMessage } from '@/lib/client/apiClient';
+import { useAsyncAction } from '@/hooks/useAsyncAction';
 import { login } from '@/lib/client/userApi';
-import { primaryButtonStyle } from '@/lib/shared/styles';
+
+type LoginFormProps = {
+  redirectTo: string; // ログイン後に移動する画面
+  isExpired: boolean; // ログインの有効期限が切れて移動してきたか
+};
 
 // ログインフォーム
-export default function LoginForm() {
+export default function LoginForm({ redirectTo, isExpired }: LoginFormProps) {
   const router = useRouter();
-  const [errorMessage, setErrorMessage] = useState(''); // エラーメッセージ
+  // 送信処理（送信中はボタンを押せなくし、失敗したら errorMessage に入れて表示する）
+  const { isSubmitting, errorMessage, setErrorMessage, run } = useAsyncAction();
 
   // フォーム送信時のイベントハンドラ
   const handleSubmit = async (e: React.SubmitEvent<HTMLFormElement>) => {
     e.preventDefault(); // デフォルトの送信動作をキャンセル
-    setErrorMessage(''); // 送信前にエラーをクリア
 
     const formData = new FormData(e.currentTarget);
     const email = formData.get('email') as string;
@@ -29,20 +33,23 @@ export default function LoginForm() {
       return;
     }
 
-    try {
-      await login(email, password);
-      // ログイン成功時はカレンダーページへ遷移
-      router.push('/calendar');
-      router.refresh(); // ログイン状態を反映するため、サーバーの表示を読み直す
-    } catch (error) {
-      // ログイン失敗時はエラー情報を表示
-      setErrorMessage(getErrorMessage(error));
-    }
+    const ok = await run(() => login(email, password));
+    if (!ok) return;
+
+    // ログイン成功時は元の画面（指定が無ければカレンダー）へ遷移
+    router.push(redirectTo);
+    router.refresh(); // ログイン状態を反映するため、サーバーの表示を読み直す
   };
 
   return (
     <form onSubmit={handleSubmit}>
-      <FormError message={errorMessage} />
+      {/* ログインの有効期限切れのお知らせ（送信してエラーが出たら、そちらを優先して表示） */}
+      <FormError
+        message={
+          errorMessage ||
+          (isExpired ? 'ログインの有効期限が切れました。もう一度ログインしてください。' : '')
+        }
+      />
 
       <TextField
         label="メールアドレス"
@@ -63,9 +70,7 @@ export default function LoginForm() {
         placeholder="パスワードを入力"
       />
 
-      <button type="submit" className={`mt-2 w-full ${primaryButtonStyle}`}>
-        ログイン
-      </button>
+      <SubmitButton label="ログイン" isSubmitting={isSubmitting} />
     </form>
   );
 }

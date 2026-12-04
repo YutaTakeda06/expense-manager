@@ -4,7 +4,10 @@ import type { Budget } from '@/types/budget';
 import type { Expense } from '@/types/expense';
 import type { Category } from '@/types/category';
 import type { EntryType } from '@/types/entry';
-import { cardStyle } from '@/lib/shared/styles';
+import { formatYen } from '@/lib/shared/format';
+import { BUDGET_TYPES } from '@/lib/shared/budgetTypes';
+import { ENTRY_TYPES } from '@/lib/shared/entryTypes';
+import { cardStyle, entryColorStyles } from '@/lib/shared/styles';
 
 type DailyEntryListProps = {
   selectedDate: string | null;
@@ -23,105 +26,98 @@ export default function DailyEntryList({
   onOpenEntryModal,
   onOpenEditModal,
 }: DailyEntryListProps) {
+  // カテゴリ名（カテゴリなしは「ー」と表示）
+  const getCategoryName = (categoryId?: number | null) =>
+    categories.find((category) => category.id === categoryId)?.categoryName ?? 'ー';
+
   return (
-    <>
-      {/* 選択した日付の明細 */}
-      <div>
-        <h3 className="text-lg font-bold mb-3">
-          {selectedDate ? `${selectedDate} の明細` : '日付を選択してください'}
-        </h3>
+    // 選択した日付の明細
+    <div>
+      <h3 className="text-lg font-bold mb-3">
+        {selectedDate ? `${selectedDate} の明細` : '日付を選択してください'}
+      </h3>
 
-        {selectedDate && (
-          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-1">
-            {/* 予算 */}
-            <div className={`${cardStyle} p-4`}>
-              <div className="flex items-center justify-between mb-3">
-                <h4 className="font-bold text-blue-600">予算</h4>
+      {selectedDate && (
+        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-1">
+          <EntrySection
+            type="budget"
+            items={selectedBudgets}
+            getLabel={(budget) => getCategoryName(budget.categoryId)}
+            onAdd={() => onOpenEntryModal('budget')}
+            onEdit={(budget) => onOpenEditModal('budget', budget)}
+          />
 
-                <button
-                  type="button"
-                  onClick={() => onOpenEntryModal('budget')}
-                  className="text-sm text-blue-600 border border-blue-600 rounded-lg px-3 py-1 hover:bg-blue-50"
-                >
-                  ＋追加
-                </button>
-              </div>
+          <EntrySection
+            type="expense"
+            items={selectedExpenses}
+            getLabel={(expense) => getCategoryName(expense.categoryId)}
+            getNote={(expense) => BUDGET_TYPES[expense.budgetType].note}
+            onAdd={() => onOpenEntryModal('expense')}
+            onEdit={(expense) => onOpenEditModal('expense', expense)}
+          />
+        </div>
+      )}
+    </div>
+  );
+}
 
-              {selectedBudgets.length > 0 ? (
-                <div className="space-y-2">
-                  {selectedBudgets.map((budget) => (
-                    <button
-                      type="button"
-                      key={budget.id}
-                      onClick={() => onOpenEditModal('budget', budget)}
-                      className="w-full flex justify-between text-sm text-left hover:bg-gray-100 rounded p-1"
-                    >
-                      <div>
-                        <p>
-                          {/* カテゴリなしの予算は「未分類」と表示 */}
-                          {categories.find((category) => category.id === budget.categoryId)
-                            ?.categoryName ?? '未分類'}
-                          {budget.memo && <>（{budget.memo}）</>}
-                        </p>
-                      </div>
+type EntrySectionProps<T extends Budget> = {
+  type: EntryType; // 見出し・色・データがないときの表示は種類から決める
+  items: T[];
+  getLabel: (item: T) => string; // 明細1件の表示名（メモは自動で後ろに付ける）
+  getNote?: (item: T) => string; // メモのさらに後ろに付ける補足（任意）
+  onAdd: () => void;
+  onEdit: (item: T) => void;
+};
 
-                      <span className="text-blue-600 font-bold">
-                        {budget.amount.toLocaleString()}円
-                      </span>
-                    </button>
-                  ))}
-                </div>
-              ) : (
-                <p className="text-sm text-gray-400">予算データはありません。</p>
-              )}
-            </div>
+// 予算・支出それぞれの明細（見出し＋追加ボタン＋一覧）
+function EntrySection<T extends Budget>({
+  type,
+  items,
+  getLabel,
+  getNote,
+  onAdd,
+  onEdit,
+}: EntrySectionProps<T>) {
+  const { label } = ENTRY_TYPES[type];
+  const colors = entryColorStyles[type];
 
-            {/* 支出 */}
-            <div className={`${cardStyle} p-4`}>
-              <div className="flex items-center justify-between mb-3">
-                <h4 className="font-bold text-red-500">支出</h4>
+  return (
+    <div className={`${cardStyle} p-4`}>
+      <div className="flex items-center justify-between mb-3">
+        <h4 className={`font-bold ${colors.text}`}>{label}</h4>
 
-                <button
-                  type="button"
-                  onClick={() => onOpenEntryModal('expense')}
-                  className="text-sm text-red-500 border border-red-500 rounded-lg px-3 py-1 hover:bg-red-50"
-                >
-                  ＋追加
-                </button>
-              </div>
-
-              {selectedExpenses.length > 0 ? (
-                <div className="space-y-2">
-                  {selectedExpenses.map((expense) => (
-                    <button
-                      type="button"
-                      key={expense.id}
-                      onClick={() => onOpenEditModal('expense', expense)}
-                      className="w-full flex justify-between text-sm text-left hover:bg-gray-100 rounded p-1"
-                    >
-                      <div>
-                        <p>
-                          {/* カテゴリなしの支出は「未分類」と表示 */}
-                          {categories.find((category) => category.id === expense.categoryId)
-                            ?.categoryName ?? '未分類'}
-                          {expense.memo && <>（{expense.memo}）</>}
-                          {expense.budgetType === 'reserve' && <>※予備費</>}
-                        </p>
-                      </div>
-
-                      <span className="text-red-500 font-bold">
-                        {expense.amount.toLocaleString()}円
-                      </span>
-                    </button>
-                  ))}
-                </div>
-              ) : (
-                <p className="text-sm text-gray-400">支出データはありません。</p>
-              )}
-            </div>
-          </div>
-        )}
+        <button
+          type="button"
+          onClick={onAdd}
+          className={`text-sm border rounded-lg px-3 py-1 ${colors.outlineButton}`}
+        >
+          ＋追加
+        </button>
       </div>
-    </>
+
+      {items.length > 0 ? (
+        <div className="space-y-2">
+          {items.map((item) => (
+            <button
+              type="button"
+              key={item.id}
+              onClick={() => onEdit(item)}
+              className="w-full flex justify-between text-sm text-left hover:bg-gray-100 rounded p-1"
+            >
+              <p>
+                {getLabel(item)}
+                {item.memo && <>（{item.memo}）</>}
+                {getNote?.(item)}
+              </p>
+
+              <span className={`font-bold ${colors.text}`}>{formatYen(item.amount)}</span>
+            </button>
+          ))}
+        </div>
+      ) : (
+        <p className="text-sm text-gray-400">{label}データはありません。</p>
+      )}
+    </div>
   );
 }

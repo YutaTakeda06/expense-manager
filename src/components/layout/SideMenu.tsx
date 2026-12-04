@@ -2,14 +2,16 @@
 
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
-import { CalendarDays, CircleUser, Tags } from 'lucide-react';
+import { CalendarDays, CircleUser, Tags, type LucideIcon } from 'lucide-react';
+import { APP_PAGES, isPageOrChild, type AppPageHref } from '@/lib/shared/appPages';
 
-// メニュー項目
-const menuItems = [
-  { name: 'カレンダー', href: '/calendar', icon: CalendarDays },
-  { name: 'カテゴリ管理', href: '/categories', icon: Tags },
-  { name: 'マイページ', href: '/account', icon: CircleUser },
-];
+// 画面ごとのメニューのアイコン
+// ※画面の一覧は lib/shared/appPages.ts。画面を追加してここに無いと型エラーになる
+const MENU_ICONS: Record<AppPageHref, LucideIcon> = {
+  '/calendar': CalendarDays,
+  '/categories': Tags,
+  '/account': CircleUser,
+};
 
 type SideMenuProps = {
   // 表示中のページを初期状態に戻す
@@ -26,12 +28,12 @@ export default function SideMenu({ onResetPage }: SideMenuProps) {
 
       <nav>
         <ul className="space-y-1">
-          {menuItems.map((item) => {
+          {APP_PAGES.map((item) => {
             // そのページ自体を表示中か
             const isCurrentPage = pathname === item.href;
             // 選択中の表示にするか（/account/edit などの下の階層も含める）
-            const isActive = isCurrentPage || pathname.startsWith(`${item.href}/`);
-            const Icon = item.icon;
+            const isActive = isPageOrChild(pathname, item.href);
+            const Icon = MENU_ICONS[item.href];
 
             return (
               <li key={item.href}>

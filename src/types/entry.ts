@@ -1,8 +1,8 @@
-// 明細の種類（予算 or 支出）
-export type EntryType = 'budget' | 'expense';
+import type { BudgetType } from '@/lib/shared/budgetTypes';
 
-// 支出元（通常予算 or 予備費）
-export type BudgetType = 'normal' | 'reserve';
+// 種類の定義は lib/shared にあり、ここからも読み込めるようにしている
+export type { BudgetType } from '@/lib/shared/budgetTypes';
+export type { EntryType } from '@/lib/shared/entryTypes';
 
 // 予算・支出の入力フォームで入力された値
 export type EntryFormValues = {

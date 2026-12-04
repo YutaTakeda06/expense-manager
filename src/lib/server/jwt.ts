@@ -16,12 +16,12 @@ export function generateToken(payload: JWTPayload): Promise<string> {
 }
 
 // トークンを検証する関数（失敗した場合はnullを返す）
+// ※有効期限切れ・改ざんなどは通常起こりうることなので、エラーとしてログには出さない
 export async function verifyToken(token: string): Promise<JWTPayload | null> {
   try {
     const { payload } = await jwtVerify(token, secret, { algorithms: ['HS256'] });
     return payload;
-  } catch (err) {
-    console.error('jwtVerify失敗：', err);
+  } catch {
     return null;
   }
 }

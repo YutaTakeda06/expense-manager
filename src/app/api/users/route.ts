@@ -1,37 +1,61 @@
 import { NextRequest } from 'next/server';
 import bcrypt from 'bcrypt';
-import { badRequest, messageResponse, withAuth, withErrorHandling } from '@/lib/server/apiResponse';
+import {
+  badRequest,
+  conflict,
+  messageResponse,
+  notFound,
+  readJsonBody,
+  withAuth,
+  withErrorHandling,
+} from '@/lib/server/apiResponse';
 import { setAuthCookie } from '@/lib/server/auth';
-import { executeMutation, executeQuery } from '@/lib/server/db';
+import { getMysqlErrno, MYSQL_ERROR_DUPLICATE_ENTRY } from '@/lib/server/db';
 import { generateToken } from '@/lib/server/jwt';
+import {
+  insertUser,
+  isEmailTaken,
+  updateUserProfile,
+} from '@/lib/server/repositories/userRepository';
 import { parseProfileInput, parseRegisterInput } from '@/lib/server/userRequest';
+
+// メールアドレスが他のユーザーと重複したときのメッセージ
+const EMAIL_TAKEN_MESSAGE =
+  'このメールアドレスは既に使用されています。別のメールアドレスを入力してください。';
+
+// メールアドレスの重複（UNIQUE 制約違反）なら 409 のレスポンスを返す。それ以外のエラーはそのまま投げる
+// ※事前に重複チェックをしていても、同時に登録された場合はここで検出する
+function conflictIfEmailTaken(err: unknown) {
+  if (getMysqlErrno(err) === MYSQL_ERROR_DUPLICATE_ENTRY) {
+    return conflict(EMAIL_TAKEN_MESSAGE);
+  }
+  throw err; // それ以外は withErrorHandling で 500 にする
+}
 
 // 新規ユーザーのデータを登録
 export function POST(request: NextRequest) {
   return withErrorHandling('会員登録エラー', async () => {
     // 入力チェック
-    const result = parseRegisterInput(await request.json());
+    const result = parseRegisterInput(await readJsonBody(request));
     if (!result.ok) return badRequest(result.message);
     const { name, email, password } = result.input;
 
     // メールアドレスの重複チェック
-    const existingUser = await executeQuery<{ count: number }>(
-      'SELECT COUNT(*) AS count FROM users WHERE email = ?',
-      [email],
-    );
-    if (existingUser[0]?.count > 0) {
-      return badRequest('このメールアドレスは既に登録されています。');
+    if (await isEmailTaken(email)) {
+      return conflict(EMAIL_TAKEN_MESSAGE);
     }
 
-    // パスワードをハッシュ化して、ユーザー情報をusersテーブルに追加
-    const hashed = await bcrypt.hash(password, 10);
-    const { insertId } = await executeMutation(
-      'INSERT INTO users (name, email, password, enabled) VALUES (?, ?, ?, true);',
-      [name, email, hashed],
-    );
+    // パスワードをハッシュ化して、ユーザーを追加
+    const passwordHash = await bcrypt.hash(password, 10);
+    let userId: number;
+    try {
+      userId = await insertUser({ name, email, passwordHash });
+    } catch (err) {
+      return conflictIfEmailTaken(err);
+    }
 
     // 登録したユーザーでログイン状態にする（トークンをクッキーに設定）
-    const token = await generateToken({ userId: insertId, name, email });
+    const token = await generateToken({ userId, name, email });
     const response = messageResponse('会員登録が完了しました。', 201);
     setAuthCookie(response, token);
 
@@ -43,25 +67,22 @@ export function POST(request: NextRequest) {
 export function PUT(request: NextRequest) {
   return withAuth('会員情報更新エラー', async (user) => {
     // 入力チェック
-    const result = parseProfileInput(await request.json());
+    const result = parseProfileInput(await readJsonBody(request));
     if (!result.ok) return badRequest(result.message);
     const { name, email } = result.input;
 
     // メールアドレスの重複チェック（自分自身は除外）
-    const existingUser = await executeQuery<{ count: number }>(
-      'SELECT COUNT(*) AS count FROM users WHERE email = ? AND id != ?',
-      [email, user.userId],
-    );
-    if (existingUser[0]?.count > 0) {
-      return badRequest('このメールアドレスは既に使用されています。');
+    if (await isEmailTaken(email, user.userId)) {
+      return conflict(EMAIL_TAKEN_MESSAGE);
     }
 
-    // ユーザー情報を更新
-    await executeQuery('UPDATE users SET name = ?, email = ? WHERE id = ?;', [
-      name,
-      email,
-      user.userId,
-    ]);
+    try {
+      // ユーザーが削除されていた場合は 404
+      const updated = await updateUserProfile(user.userId, name, email);
+      if (!updated) return notFound('ユーザー情報が見つかりません。もう一度ログインしてください。');
+    } catch (err) {
+      return conflictIfEmailTaken(err);
+    }
 
     // 更新後のユーザー情報でJWTトークンを再発行し、クッキーに設定
     const newToken = await generateToken({ userId: user.userId, name, email });

@@ -2,6 +2,7 @@
 
 import type { DailyTotal } from '@/lib/shared/calendarSummary';
 import { Wallet } from 'lucide-react';
+import { formatYen, toDateKey } from '@/lib/shared/format';
 import { cardStyle } from '@/lib/shared/styles';
 
 type CalendarGridProps = {
@@ -83,7 +84,7 @@ export default function CalendarGrid({
             }
 
             // 日付をYYYY-MM-DD形式に変換
-            const dateKey = `${year}-${String(month).padStart(2, '0')}-${String(day).padStart(2, '0')}`;
+            const dateKey = toDateKey(year, month, day);
 
             // 祝日名
             const holidayName = holidays[dateKey];
@@ -123,7 +124,7 @@ export default function CalendarGrid({
                 {/* 予算・支出 */}
                 <div className="mt-1 text-xs space-y-0.5 text-right">
                   {dailyTotal?.budget > 0 && (
-                    <p className="text-blue-600">{dailyTotal.budget.toLocaleString()}円</p>
+                    <p className="text-blue-600">{formatYen(dailyTotal.budget)}</p>
                   )}
 
                   {dailyTotal?.expense > 0 && (
@@ -133,7 +134,7 @@ export default function CalendarGrid({
                         <Wallet size={14} className="text-red-500" />
                       )}
 
-                      <p className="text-red-500">{dailyTotal.expense.toLocaleString()}円</p>
+                      <p className="text-red-500">{formatYen(dailyTotal.expense)}</p>
                     </div>
                   )}
                 </div>

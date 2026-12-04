@@ -1,19 +1,25 @@
 'use client';
 
 import { useState } from 'react';
+import FormError from '@/components/common/FormError';
 import Modal from '@/components/common/Modal';
+import ModalFooter from '@/components/common/ModalFooter';
+import SelectField from '@/components/common/SelectField';
+import TextField from '@/components/common/TextField';
+import { BUDGET_TYPE_OPTIONS, DEFAULT_BUDGET_TYPE } from '@/lib/shared/budgetTypes';
+import { ENTRY_TYPES } from '@/lib/shared/entryTypes';
+import { dangerButtonStyle } from '@/lib/shared/styles';
 import {
-  dangerButtonStyle,
-  inputStyle,
-  labelStyle,
-  primaryButtonStyle,
-  secondaryButtonStyle,
-} from '@/lib/shared/styles';
+  ENTRY_AMOUNT_MIN,
+  getAmountErrorMessage,
+  isValidAmount,
+  MEMO_MAX_LENGTH,
+  parseAmountText,
+} from '@/lib/shared/validationRules';
 import type { Budget } from '@/types/budget';
 import type { Category } from '@/types/category';
 import type { Expense } from '@/types/expense';
 import type { BudgetType, EntryFormValues, EntryType } from '@/types/entry';
-import { MEMO_MAX_LENGTH } from '@/lib/shared/validationRules';
 
 type EntryModalProps = {
   entryType: EntryType;
@@ -21,8 +27,10 @@ type EntryModalProps = {
   // 編集する予算・支出（null の場合は新規追加）
   editingItem: Budget | Expense | null;
   categories: Category[];
-  onSave: (values: EntryFormValues) => Promise<void>;
-  onDelete: () => Promise<void>;
+  isSubmitting: boolean; // 保存・削除の処理中か（ボタンの二重押しを防ぐ）
+  errorMessage: string; // 保存・削除に失敗したときのメッセージ（親から受け取る）
+  onSave: (values: EntryFormValues) => void;
+  onDelete: () => void;
   onClose: () => void;
 };
 
@@ -33,6 +41,8 @@ export default function EntryModal({
   date,
   editingItem,
   categories,
+  isSubmitting,
+  errorMessage,
   onSave,
   onDelete,
   onClose,
@@ -46,144 +56,107 @@ export default function EntryModal({
   const [amount, setAmount] = useState(editingItem ? String(editingItem.amount) : '');
   const [memo, setMemo] = useState(editingItem?.memo ?? '');
   const [budgetType, setBudgetType] = useState<BudgetType>(
-    editingItem && 'budgetType' in editingItem ? editingItem.budgetType : 'normal',
+    editingItem && 'budgetType' in editingItem ? editingItem.budgetType : DEFAULT_BUDGET_TYPE,
   );
 
-  // 保存・削除の処理中か（二重送信を防ぐ）
-  const [isSubmitting, setIsSubmitting] = useState(false);
+  // 入力チェックのエラーメッセージ
+  const [validationError, setValidationError] = useState('');
+
+  // カテゴリの選択肢（先頭は「カテゴリなし」）
+  const categoryOptions = [
+    { value: '', label: 'カテゴリなし' },
+    ...categories.map((category) => ({
+      value: String(category.id),
+      label: category.categoryName,
+    })),
+  ];
 
   // 保存ボタン
-  const handleSave = async () => {
-    const amountValue = Number(amount);
+  const handleSave = () => {
+    const amountValue = parseAmountText(amount);
 
     // 入力チェック（金額は1円以上の整数）
-    if (amount.trim() === '' || !Number.isInteger(amountValue) || amountValue <= 0) {
-      alert('1円以上の整数で金額を入力してください。');
+    if (!isValidAmount(amountValue, ENTRY_AMOUNT_MIN)) {
+      setValidationError(getAmountErrorMessage(ENTRY_AMOUNT_MIN));
       return;
     }
+    setValidationError('');
 
-    setIsSubmitting(true);
-    try {
-      await onSave({
-        // カテゴリ（予算・支出とも任意。未選択なら null）
-        categoryId: categoryId === '' ? null : Number(categoryId),
-        amount: amountValue,
-        memo: memo.trim(),
-        budgetType,
-      });
-    } finally {
-      setIsSubmitting(false);
-    }
+    onSave({
+      // カテゴリ（予算・支出とも任意。未選択なら null）
+      categoryId: categoryId === '' ? null : Number(categoryId),
+      amount: amountValue,
+      memo: memo.trim(),
+      budgetType,
+    });
   };
 
-  // 削除ボタン
-  const handleDelete = async () => {
-    setIsSubmitting(true);
-    try {
-      await onDelete();
-    } finally {
-      setIsSubmitting(false);
-    }
-  };
-
-  const typeLabel = entryType === 'budget' ? '予算' : '支出';
+  const typeLabel = ENTRY_TYPES[entryType].label;
 
   return (
     <Modal title={`${typeLabel}の${isEditing ? '編集' : '追加'}`}>
       <p className="text-base mb-4">{date}</p>
 
-      {/* カテゴリ */}
-      <div className="mb-4">
-        <label className={labelStyle}>カテゴリ（任意）</label>
+      {/* 入力チェックのエラーを優先して表示し、無ければ保存・削除の失敗を表示 */}
+      <FormError message={validationError || errorMessage} />
 
-        <select
-          value={categoryId}
-          onChange={(e) => setCategoryId(e.target.value)}
-          className={inputStyle}
-        >
-          <option value="">カテゴリなし</option>
+      <SelectField
+        label="カテゴリ（任意）"
+        name="categoryId"
+        options={categoryOptions}
+        value={categoryId}
+        onChange={(e) => setCategoryId(e.target.value)}
+      />
 
-          {categories.map((category) => (
-            <option key={category.id} value={category.id}>
-              {category.categoryName}
-            </option>
-          ))}
-        </select>
-      </div>
-
-      {/* 金額 */}
-      <div className="mb-4">
-        <label className={labelStyle}>金額</label>
-
-        <input
-          type="number"
-          min="1"
-          value={amount}
-          onChange={(e) => setAmount(e.target.value)}
-          className={inputStyle}
-          placeholder="金額を入力してください"
-        />
-      </div>
+      <TextField
+        label="金額"
+        name="amount"
+        type="number"
+        min={ENTRY_AMOUNT_MIN}
+        value={amount}
+        onChange={(e) => setAmount(e.target.value)}
+        placeholder="金額を入力してください"
+      />
 
       {/* 支出の場合のみ表示 */}
       {entryType === 'expense' && (
-        <div className="mb-4">
-          <label className={labelStyle}>支出元</label>
-
-          <select
-            value={budgetType}
-            onChange={(e) => setBudgetType(e.target.value as BudgetType)}
-            className={inputStyle}
-          >
-            <option value="normal">通常予算</option>
-            <option value="reserve">予備費</option>
-          </select>
-        </div>
+        <SelectField
+          label="支出元"
+          name="budgetType"
+          options={BUDGET_TYPE_OPTIONS}
+          value={budgetType}
+          onChange={(e) => setBudgetType(e.target.value as BudgetType)}
+        />
       )}
 
-      {/* メモ */}
-      <div className="mb-6">
-        <label className={labelStyle}>メモ（任意）</label>
+      <TextField
+        label="メモ（任意）"
+        name="memo"
+        type="text"
+        value={memo}
+        onChange={(e) => setMemo(e.target.value)}
+        maxLength={MEMO_MAX_LENGTH}
+        placeholder="メモを入力してください"
+      />
 
-        <input
-          type="text"
-          value={memo}
-          onChange={(e) => setMemo(e.target.value)}
-          maxLength={MEMO_MAX_LENGTH}
-          className={inputStyle}
-          placeholder="メモを入力してください"
-        />
-      </div>
-
-      {/* ボタン */}
-      <div className="flex justify-between items-center mt-6">
+      <ModalFooter
+        submitLabel={isEditing ? '更新する' : '追加する'}
+        isSubmitting={isSubmitting}
+        onSubmit={handleSave}
+        onCancel={onClose}
+      >
         {/* 編集時のみ削除ボタンを表示 */}
         {isEditing && (
           <button
             type="button"
-            onClick={handleDelete}
+            onClick={onDelete}
             disabled={isSubmitting}
             className={dangerButtonStyle}
           >
             削除する
           </button>
         )}
-
-        <div className="flex gap-2 ml-auto">
-          <button type="button" onClick={onClose} className={secondaryButtonStyle}>
-            キャンセル
-          </button>
-
-          <button
-            type="button"
-            onClick={handleSave}
-            disabled={isSubmitting}
-            className={primaryButtonStyle}
-          >
-            {isSubmitting ? '保存中...' : isEditing ? '更新する' : '追加する'}
-          </button>
-        </div>
-      </div>
+      </ModalFooter>
     </Modal>
   );
 }

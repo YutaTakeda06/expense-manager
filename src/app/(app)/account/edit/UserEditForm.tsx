@@ -1,9 +1,8 @@
 'use client'; // クライアント（ブラウザ）側で動作
 
 import UserForm from '@/components/UserForm';
-import { useState } from 'react';
 import { useRouter } from 'next/navigation';
-import { getErrorMessage } from '@/lib/client/apiClient';
+import { useAsyncAction } from '@/hooks/useAsyncAction';
 import { updateUser } from '@/lib/client/userApi';
 
 interface Props {
@@ -13,12 +12,12 @@ interface Props {
 // 会員編集フォーム
 export default function UserEditForm({ initialValues }: Props) {
   const router = useRouter();
-  const [errorMessage, setErrorMessage] = useState(''); // エラーメッセージ
+  // 送信処理（送信中はボタンを押せなくし、失敗したら errorMessage に入れて表示する）
+  const { isSubmitting, errorMessage, setErrorMessage, run } = useAsyncAction();
 
   // フォーム送信時のイベントハンドラ
   const handleSubmit = async (e: React.SubmitEvent<HTMLFormElement>) => {
     e.preventDefault(); // デフォルトの送信動作をキャンセル
-    setErrorMessage(''); // 送信前にエラーをクリア
 
     const formData = new FormData(e.currentTarget);
     const name = formData.get('name') as string;
@@ -30,14 +29,11 @@ export default function UserEditForm({ initialValues }: Props) {
       return;
     }
 
-    try {
-      await updateUser({ name, email });
-      // 更新成功時はマイページへ
-      router.push('/account?edited=1');
-    } catch (error) {
-      // 更新失敗時はエラー情報を表示
-      setErrorMessage(getErrorMessage(error));
-    }
+    const ok = await run(() => updateUser({ name, email }));
+    if (!ok) return;
+
+    // 更新成功時はマイページへ
+    router.push('/account?edited=1');
   };
 
   return (
@@ -45,6 +41,7 @@ export default function UserEditForm({ initialValues }: Props) {
       onSubmit={handleSubmit}
       initialValues={initialValues}
       errorMessage={errorMessage}
+      isSubmitting={isSubmitting}
       submitLabel="更新する"
     />
   );

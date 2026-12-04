@@ -1,8 +1,8 @@
 import React from 'react';
 import { Lock, Mail, User } from 'lucide-react';
 import FormError from '@/components/common/FormError';
+import SubmitButton from '@/components/common/SubmitButton';
 import TextField from '@/components/common/TextField';
-import { primaryButtonStyle } from '@/lib/shared/styles';
 import { PASSWORD_MIN_LENGTH } from '@/lib/shared/validationRules';
 
 // ユーザーフォームコンポーネントに渡すデータ（props）の型定義
@@ -16,6 +16,7 @@ interface UserFormProps {
   };
   errorMessage: string; // フォームの上に表示するエラーメッセージ
   submitLabel: string; // フォーム送信ボタンの表示名
+  isSubmitting: boolean; // 送信中か（送信ボタンを押せなくする）
   withPassword?: boolean; // パスワード入力欄を含めるかどうか
 }
 
@@ -25,6 +26,7 @@ export default function UserForm({
   initialValues = { name: '', email: '' },
   errorMessage,
   submitLabel,
+  isSubmitting,
   withPassword = false,
 }: UserFormProps) {
   return (
@@ -77,9 +79,7 @@ export default function UserForm({
         </>
       )}
 
-      <button type="submit" className={`mt-2 w-full ${primaryButtonStyle}`}>
-        {submitLabel}
-      </button>
+      <SubmitButton label={submitLabel} isSubmitting={isSubmitting} />
     </form>
   );
 }

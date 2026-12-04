@@ -2,15 +2,29 @@
 
 import { useState } from 'react';
 import DataLoadStatus from '@/components/common/DataLoadStatus';
-import { useFetchExpenseData } from '@/hooks/useFetchExpenseData';
+import FormError from '@/components/common/FormError';
+import { useAsyncAction } from '@/hooks/useAsyncAction';
+import {
+  combineLoadStatus,
+  useBudgets,
+  useCategories,
+  useExpenses,
+} from '@/hooks/useFetchExpenseData';
 import { CATEGORY_NAME_MAX_LENGTH } from '@/lib/shared/validationRules';
 import { cardStyle, inputStyle, pageTitleStyle, primaryButtonStyle } from '@/lib/shared/styles';
-import { getErrorMessage } from '@/lib/client/apiClient';
+import { getErrorMessage, isNotFoundError } from '@/lib/client/apiClient';
 import { createCategory, deleteCategory, updateCategory } from '@/lib/client/expenseApi';
+import { removeById, upsertById } from '@/lib/shared/listUtils';
 
 export default function CategoryManager() {
-  const { isLoading, loadError, categories, setCategories, budgetList, expenseList } =
-    useFetchExpenseData();
+  // カテゴリと、使用件数を数えるための予算・支出を API から取得（予備費は使わないので取得しない）
+  const categoryData = useCategories();
+  const budgetData = useBudgets();
+  const expenseData = useExpenses();
+  const { isLoading, loadError, reload } = combineLoadStatus(categoryData, budgetData, expenseData);
+  const { data: categories, setData: setCategories } = categoryData;
+  const budgetList = budgetData.data;
+  const expenseList = expenseData.data;
 
   // 追加フォームの入力値
   const [newName, setNewName] = useState('');
@@ -41,21 +55,20 @@ export default function CategoryManager() {
     budgetList.filter((budget) => budget.categoryId === categoryId).length +
     expenseList.filter((expense) => expense.categoryId === categoryId).length;
 
-  // API を呼んでいる間は true（ボタンの二重押しを防ぐ）
-  const [isSubmitting, setIsSubmitting] = useState(false);
+  // API の呼び出し（処理中はボタンを押せなくする）
+  // 入力チェック・API のエラーは errorMessage に入れて、画面上部の FormError に表示する
+  const { isSubmitting, errorMessage, setErrorMessage, run } = useAsyncAction();
 
-  // API を呼ぶ共通処理（失敗したらメッセージを表示して false を返す）
-  const callApi = async (apiCall: () => Promise<void>) => {
-    setIsSubmitting(true);
-    try {
-      await apiCall();
-      return true;
-    } catch (error) {
-      alert(getErrorMessage(error));
-      return false;
-    } finally {
-      setIsSubmitting(false);
-    }
+  // 更新・削除しようとしたカテゴリが既に無かった（404）場合
+  // （別のタブなどで削除済み）は、一覧から取り除いて理由を表示する
+  const handleNotFound = (id: number) => (error: unknown) => {
+    if (!isNotFoundError(error)) return;
+
+    setCategories((prev) => removeById(prev, id));
+    if (editingId === id) handleCancelEdit();
+    setErrorMessage(
+      `${getErrorMessage(error)}別の画面などで削除された可能性があるため、一覧から取り除きました。`,
+    );
   };
 
   // カテゴリを追加（DB に保存してから画面に反映）
@@ -64,17 +77,17 @@ export default function CategoryManager() {
     const error = validateName(name);
 
     if (error) {
-      alert(error);
+      setErrorMessage(error);
       return;
     }
 
     let newId = 0;
-    const ok = await callApi(async () => {
+    const ok = await run(async () => {
       newId = await createCategory(name);
     });
     if (!ok) return;
 
-    setCategories((prev) => [...prev, { id: newId, categoryName: name }]);
+    setCategories((prev) => upsertById(prev, { id: newId, categoryName: name }));
     setNewName('');
   };
 
@@ -88,6 +101,7 @@ export default function CategoryManager() {
   const handleCancelEdit = () => {
     setEditingId(null);
     setEditingName('');
+    setErrorMessage('');
   };
 
   // 編集内容を保存（DB に保存してから画面に反映）
@@ -98,18 +112,16 @@ export default function CategoryManager() {
     const error = validateName(name, editingId);
 
     if (error) {
-      alert(error);
+      setErrorMessage(error);
       return;
     }
 
-    const ok = await callApi(() => updateCategory(editingId, name));
+    const ok = await run(() => updateCategory(editingId, name), {
+      onError: handleNotFound(editingId),
+    });
     if (!ok) return;
 
-    setCategories((prev) =>
-      prev.map((category) =>
-        category.id === editingId ? { ...category, categoryName: name } : category,
-      ),
-    );
+    setCategories((prev) => upsertById(prev, { id: editingId, categoryName: name }));
     handleCancelEdit();
   };
 
@@ -119,7 +131,9 @@ export default function CategoryManager() {
 
     // 使用中のカテゴリは削除できないようにする
     if (usageCount > 0) {
-      alert(`「${name}」は予算・支出で ${usageCount} 件使用されているため削除できません。`);
+      setErrorMessage(
+        `「${name}」は予算・支出で ${usageCount} 件使用されているため削除できません。先に予算・支出のカテゴリを変更してください。`,
+      );
       return;
     }
 
@@ -127,10 +141,10 @@ export default function CategoryManager() {
       return;
     }
 
-    const ok = await callApi(() => deleteCategory(id));
+    const ok = await run(() => deleteCategory(id), { onError: handleNotFound(id) });
     if (!ok) return;
 
-    setCategories((prev) => prev.filter((category) => category.id !== id));
+    setCategories((prev) => removeById(prev, id));
 
     if (editingId === id) {
       handleCancelEdit();
@@ -139,12 +153,15 @@ export default function CategoryManager() {
 
   // API からの読み込み中・失敗時
   if (isLoading || loadError) {
-    return <DataLoadStatus isLoading={isLoading} loadError={loadError} />;
+    return <DataLoadStatus isLoading={isLoading} loadError={loadError} onRetry={reload} />;
   }
 
   return (
     <div className="w-full max-w-2xl mx-auto">
       <h1 className={pageTitleStyle}>カテゴリ管理</h1>
+
+      {/* 入力チェック・追加・更新・削除のエラー */}
+      <FormError message={errorMessage} />
 
       {/* 追加フォーム */}
       <form
@@ -189,7 +206,7 @@ export default function CategoryManager() {
                       type="text"
                       value={editingName}
                       onChange={(e) => setEditingName(e.target.value)}
-                      className="flex-1 border rounded-lg p-2"
+                      className={`flex-1 ${inputStyle}`}
                       maxLength={CATEGORY_NAME_MAX_LENGTH}
                       autoFocus
                     />

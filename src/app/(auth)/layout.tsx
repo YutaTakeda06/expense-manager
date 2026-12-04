@@ -1,5 +1,3 @@
-import { Wallet } from 'lucide-react';
-
 // ログイン前の画面（ログイン・会員登録）の共通レイアウト
 // 淡いグラデーションの背景の中央に、アプリ名とフォームを並べる
 export default function AuthLayout({ children }: LayoutProps<'/'>) {

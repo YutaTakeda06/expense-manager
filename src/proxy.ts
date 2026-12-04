@@ -1,71 +1,45 @@
-import { type NextRequest } from 'next/server';
-import { NextResponse } from 'next/server';
+import { NextResponse, type NextRequest } from 'next/server';
 import { verifyToken } from '@/lib/server/jwt';
 import { AUTH_TOKEN } from '@/lib/server/auth';
-
-// ログインが必要なページリスト
-const authPages = [
-  '/calendar', // カレンダーページ
-  '/categories', // 支出カテゴリ登録ページ
-];
-
-// ログイン済みなら表示しないページリスト
-const guestOnlyPages = [
-  '/login', // ログインページ
-  '/register', // 会員登録ページ
-];
-
-// ログイン済みのユーザーを移動させる先
-const AFTER_LOGIN_PATH = '/calendar';
+import {
+  AFTER_LOGIN_PATH,
+  GUEST_PAGES,
+  getLoginUrl,
+  isAppPage,
+  LOGIN_PATH,
+} from '@/lib/shared/appPages';
 
 // リクエスト受信時に実行されるプロキシ（Next.js 16 で middleware から改名）
+// ※対象の画面は lib/shared/appPages.ts で定義している
 export async function proxy(request: NextRequest) {
   const { pathname } = request.nextUrl;
 
   // トップページ（/）は無いため、ログイン済みならログイン後の画面へ、未ログインならログインページへ
   if (pathname === '/') {
-    const token = request.cookies.get(AUTH_TOKEN)?.value;
-    const isLoggedIn = token !== undefined && (await verifyToken(token)) !== null;
-    return NextResponse.redirect(new URL(isLoggedIn ? AFTER_LOGIN_PATH : '/login', request.url));
+    const path = (await isLoggedIn(request)) ? AFTER_LOGIN_PATH : LOGIN_PATH;
+    return NextResponse.redirect(new URL(path, request.url));
   }
 
-  // ログイン済みでログインページを開いた場合は、ログイン後の画面へスキップ
-  if (guestOnlyPages.includes(pathname)) {
-    const token = request.cookies.get(AUTH_TOKEN)?.value;
-    if (token && (await verifyToken(token))) {
+  // ログイン済みでログインページ・会員登録ページを開いた場合は、ログイン後の画面へスキップ
+  if (GUEST_PAGES.includes(pathname)) {
+    if (await isLoggedIn(request)) {
       return NextResponse.redirect(new URL(AFTER_LOGIN_PATH, request.url));
     }
-    // 未ログイン・トークンが無効ならそのままログインページを表示
     return NextResponse.next();
   }
 
-  // 現在のURLパスが、保護ページのいずれかに該当するかチェック
-  const isProtected = [...authPages].some((path) => pathname.startsWith(path));
-
-  // 保護ページでなければリクエストを許可
-  if (!isProtected) return NextResponse.next();
-
-  // クッキーからトークン取得
-  const token = request.cookies.get(AUTH_TOKEN)?.value;
-  if (!token) {
-    // トークンがなければログインページへ
-    return redirectToLogin(request);
+  // ログインが必要な画面で、未ログイン・トークンが無効ならログインページへ
+  // （ログイン後に元の画面へ戻れるよう redirect を付ける。トークンがあったのに無効なら有効期限切れとして知らせる）
+  if (isAppPage(pathname) && !(await isLoggedIn(request))) {
+    const hadToken = request.cookies.has(AUTH_TOKEN);
+    return NextResponse.redirect(new URL(getLoginUrl(pathname, hadToken), request.url));
   }
 
-  // ユーザー情報を取得してトークン検証
-  const user = await verifyToken(token);
-  if (!user) {
-    // 検証NGならログインページへ
-    return redirectToLogin(request);
-  }
-
-  // すべてのチェックを通過：リクエストを許可
   return NextResponse.next();
 }
 
-// ログインページへリダイレクト
-function redirectToLogin(request: NextRequest) {
-  const loginUrl = new URL('/login', request.url);
-  loginUrl.searchParams.set('redirect', request.nextUrl.pathname);
-  return NextResponse.redirect(loginUrl);
+// クッキーに有効なトークンがあるか
+async function isLoggedIn(request: NextRequest) {
+  const token = request.cookies.get(AUTH_TOKEN)?.value;
+  return token !== undefined && (await verifyToken(token)) !== null;
 }

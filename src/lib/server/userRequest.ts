@@ -1,13 +1,16 @@
 import 'server-only';
+import {
+  invalid,
+  isNonEmptyString,
+  toRecord,
+  toTrimmedString,
+  valid,
+  type ParseResult,
+} from '@/lib/server/validators';
 import { EMAIL_PATTERN, PASSWORD_MIN_LENGTH } from '@/lib/shared/validationRules';
 
-// チェック結果（OK なら値、NG ならエラーメッセージ）
-type ParseResult<T> = { ok: true; input: T } | { ok: false; message: string };
-
-// 文字列なら前後の空白を除いて返す（文字列でなければ空文字）
-function toTrimmedString(value: unknown): string {
-  return typeof value === 'string' ? value.trim() : '';
-}
+// 未入力の項目があるときのメッセージ
+const REQUIRED_MESSAGE = 'すべての項目を入力してください。';
 
 // パスワードの文字数チェック（問題があればエラーメッセージを返す）
 function validatePassword(password: string): string | null {
@@ -18,30 +21,30 @@ function validatePassword(password: string): string | null {
 
 // ログインの入力（メールアドレス・パスワード）をチェックする
 export function parseLoginInput(body: unknown): ParseResult<{ email: string; password: string }> {
-  const { email, password } = (body ?? {}) as Record<string, unknown>;
+  const { email, password } = toRecord(body);
   const trimmedEmail = toTrimmedString(email);
 
-  if (trimmedEmail === '' || typeof password !== 'string' || password.trim() === '') {
-    return { ok: false, message: 'メールアドレスとパスワードを入力してください。' };
+  if (trimmedEmail === '' || !isNonEmptyString(password)) {
+    return invalid('メールアドレスとパスワードを入力してください。');
   }
 
-  return { ok: true, input: { email: trimmedEmail, password } };
+  return valid({ email: trimmedEmail, password });
 }
 
 // 会員情報（氏名・メールアドレス）をチェックする（会員情報の編集）
 export function parseProfileInput(body: unknown): ParseResult<{ name: string; email: string }> {
-  const { name, email } = (body ?? {}) as Record<string, unknown>;
+  const { name, email } = toRecord(body);
   const trimmedName = toTrimmedString(name);
   const trimmedEmail = toTrimmedString(email);
 
   if (trimmedName === '' || trimmedEmail === '') {
-    return { ok: false, message: 'すべての項目を入力してください。' };
+    return invalid(REQUIRED_MESSAGE);
   }
   if (!EMAIL_PATTERN.test(trimmedEmail)) {
-    return { ok: false, message: '正しいメールアドレスの形式で入力してください。' };
+    return invalid('正しいメールアドレスの形式で入力してください。');
   }
 
-  return { ok: true, input: { name: trimmedName, email: trimmedEmail } };
+  return valid({ name: trimmedName, email: trimmedEmail });
 }
 
 // 会員登録の入力（氏名・メールアドレス・パスワード）をチェックする
@@ -51,34 +54,29 @@ export function parseRegisterInput(
   const profile = parseProfileInput(body);
   if (!profile.ok) return profile;
 
-  const { password } = (body ?? {}) as Record<string, unknown>;
-  if (typeof password !== 'string' || password.trim() === '') {
-    return { ok: false, message: 'すべての項目を入力してください。' };
+  const { password } = toRecord(body);
+  if (!isNonEmptyString(password)) {
+    return invalid(REQUIRED_MESSAGE);
   }
 
   const passwordError = validatePassword(password);
-  if (passwordError) return { ok: false, message: passwordError };
+  if (passwordError) return invalid(passwordError);
 
-  return { ok: true, input: { ...profile.input, password } };
+  return valid({ ...profile.input, password });
 }
 
 // パスワード変更の入力（現在のパスワード・新しいパスワード）をチェックする
 export function parsePasswordChangeInput(
   body: unknown,
 ): ParseResult<{ oldPassword: string; newPassword: string }> {
-  const { oldPassword, newPassword } = (body ?? {}) as Record<string, unknown>;
+  const { oldPassword, newPassword } = toRecord(body);
 
-  if (
-    typeof oldPassword !== 'string' ||
-    typeof newPassword !== 'string' ||
-    oldPassword.trim() === '' ||
-    newPassword.trim() === ''
-  ) {
-    return { ok: false, message: 'すべての項目を入力してください。' };
+  if (!isNonEmptyString(oldPassword) || !isNonEmptyString(newPassword)) {
+    return invalid(REQUIRED_MESSAGE);
   }
 
   const passwordError = validatePassword(newPassword);
-  if (passwordError) return { ok: false, message: passwordError };
+  if (passwordError) return invalid(passwordError);
 
-  return { ok: true, input: { oldPassword, newPassword } };
+  return valid({ oldPassword, newPassword });
 }

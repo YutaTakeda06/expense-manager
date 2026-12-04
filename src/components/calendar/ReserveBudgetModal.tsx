@@ -1,20 +1,25 @@
 'use client';
 
 import { useState } from 'react';
+import FormError from '@/components/common/FormError';
 import Modal from '@/components/common/Modal';
+import ModalFooter from '@/components/common/ModalFooter';
+import TextField from '@/components/common/TextField';
 import {
-  inputStyle,
-  labelStyle,
-  primaryButtonStyle,
-  secondaryButtonStyle,
-} from '@/lib/shared/styles';
+  getAmountErrorMessage,
+  isValidAmount,
+  parseAmountText,
+  RESERVE_AMOUNT_MIN,
+} from '@/lib/shared/validationRules';
 
 type ReserveBudgetModalProps = {
   year: number;
   month: number;
   // 現在の予備費（入力欄の初期値）
   initialAmount: number;
-  onSave: (amount: number) => Promise<void>;
+  isSubmitting: boolean; // 保存の処理中か（ボタンの二重押しを防ぐ）
+  errorMessage: string; // 保存に失敗したときのメッセージ（親から受け取る）
+  onSave: (amount: number) => void;
   onClose: () => void;
 };
 
@@ -24,60 +29,52 @@ export default function ReserveBudgetModal({
   year,
   month,
   initialAmount,
+  isSubmitting,
+  errorMessage,
   onSave,
   onClose,
 }: ReserveBudgetModalProps) {
   const [input, setInput] = useState(String(initialAmount));
-
-  // 保存の処理中か（二重送信を防ぐ）
-  const [isSubmitting, setIsSubmitting] = useState(false);
+  // 入力チェックのエラーメッセージ
+  const [validationError, setValidationError] = useState('');
 
   // 保存ボタン
-  const handleSave = async () => {
-    const amount = Number(input);
+  const handleSave = () => {
+    const amount = parseAmountText(input);
 
     // 未入力・不正な値をチェック（0円以上の整数）
-    if (input.trim() === '' || !Number.isInteger(amount) || amount < 0) {
-      alert('0円以上の整数で金額を入力してください。');
+    if (!isValidAmount(amount, RESERVE_AMOUNT_MIN)) {
+      setValidationError(getAmountErrorMessage(RESERVE_AMOUNT_MIN));
       return;
     }
+    setValidationError('');
 
-    setIsSubmitting(true);
-    try {
-      await onSave(amount);
-    } finally {
-      setIsSubmitting(false);
-    }
+    onSave(amount);
   };
 
   return (
     <Modal title={`${year}年${month}月の予備費を設定`}>
-      <div className="mt-4 mb-4">
-        <label className={labelStyle}>予備費の金額</label>
-        <input
+      <div className="mt-4">
+        {/* 入力チェックのエラーを優先して表示し、無ければ保存の失敗を表示 */}
+        <FormError message={validationError || errorMessage} />
+
+        <TextField
+          label="予備費の金額"
+          name="reserveAmount"
           type="number"
-          min="0"
+          min={RESERVE_AMOUNT_MIN}
           value={input}
           onChange={(e) => setInput(e.target.value)}
           placeholder="金額を入力"
-          className={inputStyle}
         />
       </div>
 
-      <div className="flex justify-end gap-2">
-        <button type="button" onClick={onClose} className={secondaryButtonStyle}>
-          キャンセル
-        </button>
-
-        <button
-          type="button"
-          onClick={handleSave}
-          disabled={isSubmitting}
-          className={primaryButtonStyle}
-        >
-          {isSubmitting ? '保存中...' : '保存'}
-        </button>
-      </div>
+      <ModalFooter
+        submitLabel="保存"
+        isSubmitting={isSubmitting}
+        onSubmit={handleSave}
+        onCancel={onClose}
+      />
     </Modal>
   );
 }

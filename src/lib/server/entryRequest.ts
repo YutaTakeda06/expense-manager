@@ -1,7 +1,20 @@
 import 'server-only';
-import { executeQuery } from '@/lib/server/db';
-import { MEMO_MAX_LENGTH } from '@/lib/shared/validationRules';
-import type { BudgetType } from '@/types/entry';
+import { categoryExists } from '@/lib/server/repositories/categoryRepository';
+import {
+  invalid,
+  isDateString,
+  isInteger,
+  toRecord,
+  valid,
+  type ParseResult,
+} from '@/lib/server/validators';
+import {
+  ENTRY_AMOUNT_MIN,
+  getAmountErrorMessage,
+  isValidAmount,
+  MEMO_MAX_LENGTH,
+} from '@/lib/shared/validationRules';
+import { DEFAULT_BUDGET_TYPE, isBudgetType, type BudgetType } from '@/lib/shared/budgetTypes';
 
 // 予算・支出の追加・更新リクエストの値（チェック済み）
 export type EntryInput = {
@@ -12,58 +25,51 @@ export type EntryInput = {
   budgetType: BudgetType; // 支出のときだけ使う
 };
 
-// チェック結果（OK なら値、NG ならエラーメッセージ）
-type ParseResult = { ok: true; input: EntryInput } | { ok: false; message: string };
-
 // 予算・支出の追加・更新リクエストの中身をチェックする
 // ※カテゴリは「ログイン中のユーザーのカテゴリか」まで DB で確認する
-export async function parseEntryInput(body: unknown, userId: number): Promise<ParseResult> {
-  const { date, amount, categoryId, memo, budgetType } = (body ?? {}) as Record<string, unknown>;
+export async function parseEntryInput(
+  body: unknown,
+  userId: number,
+): Promise<ParseResult<EntryInput>> {
+  const { date, amount, categoryId, memo, budgetType } = toRecord(body);
 
   // 日付（YYYY-MM-DD 形式）
-  if (typeof date !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(date)) {
-    return { ok: false, message: '日付が正しくありません。' };
+  if (!isDateString(date)) {
+    return invalid('日付が正しくありません。');
   }
 
   // 金額（1円以上の整数）
-  if (typeof amount !== 'number' || !Number.isInteger(amount) || amount <= 0) {
-    return { ok: false, message: '金額は1円以上の整数で入力してください。' };
+  if (!isValidAmount(amount, ENTRY_AMOUNT_MIN)) {
+    return invalid(getAmountErrorMessage(ENTRY_AMOUNT_MIN));
   }
 
   // メモ（任意。MEMO_MAX_LENGTH 文字まで）
   if (memo != null && (typeof memo !== 'string' || memo.length > MEMO_MAX_LENGTH)) {
-    return { ok: false, message: `メモは${MEMO_MAX_LENGTH}文字以内で入力してください。` };
+    return invalid(`メモは${MEMO_MAX_LENGTH}文字以内で入力してください。`);
   }
 
-  // 支出元（支出のみ使用。未指定なら通常予算）
-  if (budgetType != null && budgetType !== 'normal' && budgetType !== 'reserve') {
-    return { ok: false, message: '支出元が正しくありません。' };
+  // 支出元（支出のみ使用。未指定なら DEFAULT_BUDGET_TYPE）
+  if (budgetType != null && !isBudgetType(budgetType)) {
+    return invalid('支出元が正しくありません。');
   }
 
   // カテゴリ（任意。指定された場合は自分のカテゴリかどうかを確認）
   if (categoryId != null) {
-    if (typeof categoryId !== 'number' || !Number.isInteger(categoryId)) {
-      return { ok: false, message: 'カテゴリが正しくありません。' };
+    if (!isInteger(categoryId)) {
+      return invalid('カテゴリが正しくありません。');
     }
 
-    const categories = await executeQuery<{ id: number }>(
-      'SELECT id FROM categories WHERE id = ? AND user_id = ?',
-      [categoryId, userId],
-    );
-    if (categories.length === 0) {
-      return { ok: false, message: 'カテゴリが見つかりません。' };
+    if (!(await categoryExists(categoryId, userId))) {
+      return invalid('カテゴリが見つかりません。');
     }
   }
 
-  return {
-    ok: true,
-    input: {
-      date,
-      amount,
-      // ※ここまでのチェックで型が確定しているため as で指定
-      categoryId: (categoryId as number | null | undefined) ?? null,
-      memo: typeof memo === 'string' && memo.trim() !== '' ? memo.trim() : null,
-      budgetType: (budgetType as BudgetType | null | undefined) ?? 'normal',
-    },
-  };
+  return valid({
+    date,
+    amount,
+    // ※ここまでのチェックで型が確定しているため as で指定
+    categoryId: (categoryId as number | null | undefined) ?? null,
+    memo: typeof memo === 'string' && memo.trim() !== '' ? memo.trim() : null,
+    budgetType: (budgetType as BudgetType | null | undefined) ?? DEFAULT_BUDGET_TYPE,
+  });
 }

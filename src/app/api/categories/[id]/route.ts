@@ -4,15 +4,16 @@ import {
   conflict,
   messageResponse,
   notFound,
+  readJsonBody,
   withAuth,
 } from '@/lib/server/apiResponse';
-import { parseCategoryName } from '@/lib/server/categoryRequest';
+import { parseCategoryInput } from '@/lib/server/categoryRequest';
 import {
-  executeMutation,
   getMysqlErrno,
   MYSQL_ERROR_DUPLICATE_ENTRY,
   MYSQL_ERROR_ROW_IS_REFERENCED,
 } from '@/lib/server/db';
+import { deleteCategory, updateCategoryName } from '@/lib/server/repositories/categoryRepository';
 import { parseId } from '@/lib/server/routeParams';
 
 const NOT_FOUND_MESSAGE = 'カテゴリが見つかりません。';
@@ -24,17 +25,13 @@ export function PUT(request: NextRequest, ctx: RouteContext<'/api/categories/[id
     if (id === null) return notFound(NOT_FOUND_MESSAGE);
 
     // 入力チェック
-    const result = parseCategoryName(await request.json());
+    const result = parseCategoryInput(await readJsonBody(request));
     if (!result.ok) return badRequest(result.message);
 
     try {
-      // 自分のカテゴリだけ更新できるよう user_id でも絞り込む
-      // ※名前が変わらない場合 affectedRows は 1（一致した行数）になる
-      const { affectedRows } = await executeMutation(
-        'UPDATE categories SET category_name = ? WHERE id = ? AND user_id = ?;',
-        [result.name, id, user.userId],
-      );
-      if (affectedRows === 0) return notFound(NOT_FOUND_MESSAGE);
+      // 自分のカテゴリだけ更新できる（リポジトリ側で user_id でも絞り込む）
+      const updated = await updateCategoryName(id, user.userId, result.input.name);
+      if (!updated) return notFound(NOT_FOUND_MESSAGE);
 
       return messageResponse('カテゴリを更新しました。');
     } catch (err) {
@@ -54,12 +51,9 @@ export function DELETE(_request: NextRequest, ctx: RouteContext<'/api/categories
     if (id === null) return notFound(NOT_FOUND_MESSAGE);
 
     try {
-      // 自分のカテゴリだけ削除できるよう user_id でも絞り込む
-      const { affectedRows } = await executeMutation(
-        'DELETE FROM categories WHERE id = ? AND user_id = ?;',
-        [id, user.userId],
-      );
-      if (affectedRows === 0) return notFound(NOT_FOUND_MESSAGE);
+      // 自分のカテゴリだけ削除できる（リポジトリ側で user_id でも絞り込む）
+      const deleted = await deleteCategory(id, user.userId);
+      if (!deleted) return notFound(NOT_FOUND_MESSAGE);
 
       return messageResponse('カテゴリを削除しました。');
     } catch (err) {

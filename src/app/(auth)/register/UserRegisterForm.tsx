@@ -1,20 +1,20 @@
 'use client'; // クライアント（ブラウザ）側で動作
 
 import UserForm from '@/components/UserForm';
-import { useState } from 'react';
 import { useRouter } from 'next/navigation';
-import { getErrorMessage } from '@/lib/client/apiClient';
+import { useAsyncAction } from '@/hooks/useAsyncAction';
+import { AFTER_LOGIN_PATH } from '@/lib/shared/appPages';
 import { registerUser } from '@/lib/client/userApi';
 
 // 会員登録フォーム
 export default function UserRegisterForm() {
   const router = useRouter();
-  const [errorMessage, setErrorMessage] = useState(''); // エラーメッセージ
+  // 送信処理（送信中はボタンを押せなくし、失敗したら errorMessage に入れて表示する）
+  const { isSubmitting, errorMessage, setErrorMessage, run } = useAsyncAction();
 
   // フォーム送信時のイベントハンドラ
   const handleSubmit = async (e: React.SubmitEvent<HTMLFormElement>) => {
     e.preventDefault(); // デフォルトの送信動作をキャンセル
-    setErrorMessage(''); // 送信前にエラーをクリア
 
     const formData = new FormData(e.currentTarget);
     const name = formData.get('name') as string;
@@ -32,21 +32,19 @@ export default function UserRegisterForm() {
       return;
     }
 
-    try {
-      await registerUser({ name, email, password });
-      // 登録成功時（ログイン状態になる）はカレンダーページへ遷移
-      router.push('/calendar');
-      router.refresh(); // ログイン状態を反映するため、サーバーの表示を読み直す
-    } catch (error) {
-      // 登録失敗時はエラー情報を表示
-      setErrorMessage(getErrorMessage(error));
-    }
+    const ok = await run(() => registerUser({ name, email, password }));
+    if (!ok) return;
+
+    // 登録成功時（ログイン状態になる）はログイン後の画面（カレンダー）へ遷移
+    router.push(AFTER_LOGIN_PATH);
+    router.refresh(); // ログイン状態を反映するため、サーバーの表示を読み直す
   };
 
   return (
     <UserForm
       onSubmit={handleSubmit}
       errorMessage={errorMessage}
+      isSubmitting={isSubmitting}
       withPassword={true}
       submitLabel="登録する"
     />
