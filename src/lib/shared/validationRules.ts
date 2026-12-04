@@ -9,8 +9,8 @@ export const MEMO_MAX_LENGTH = 255;
 // パスワードの最小文字数
 export const PASSWORD_MIN_LENGTH = 8;
 
-// メールアドレスの形式（使える記号は . と @ のみとする）
-export const EMAIL_PATTERN = /^[a-zA-Z0-9.]+@[a-zA-Z0-9.]+$/;
+// メールアドレスの形式（@ の前は英数字と . _ % + -、@ の後ろは example.com のように . で区切った形）
+export const EMAIL_PATTERN = /^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9-]+(\.[a-zA-Z0-9-]+)+$/;
 
 // 日付（YYYY-MM-DD）の形式
 export const DATE_PATTERN = /^\d{4}-\d{2}-\d{2}$/;

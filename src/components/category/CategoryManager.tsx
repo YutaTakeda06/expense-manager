@@ -49,6 +49,15 @@ export default function CategoryManager() {
   // 入力チェック・API のエラーは errorMessage に入れて、画面上部の FormError に表示する
   const { isSubmitting, errorMessage, setErrorMessage, run } = useAsyncAction();
 
+  // エラーは画面の一番上に出るので、下のほうで操作していても見えるように上までスクロールする
+  const scrollToError = () => window.scrollTo({ top: 0, behavior: 'smooth' });
+
+  // 入力チェックなどのエラーを表示する
+  const showError = (message: string) => {
+    setErrorMessage(message);
+    scrollToError();
+  };
+
   // 更新・削除しようとしたカテゴリが既に無かった（404）場合
   // （別のタブなどで削除済み）は、一覧から取り除いて理由を表示する
   const handleNotFound = (id: number) => (error: unknown) => {
@@ -67,7 +76,7 @@ export default function CategoryManager() {
     const error = validateName(name);
 
     if (error) {
-      setErrorMessage(error);
+      showError(error);
       return;
     }
 
@@ -75,7 +84,10 @@ export default function CategoryManager() {
     const ok = await run(async () => {
       newId = await createCategory(name);
     });
-    if (!ok) return;
+    if (!ok) {
+      scrollToError();
+      return;
+    }
 
     setCategories((prev) => upsertById(prev, { id: newId, categoryName: name, usageCount: 0 }));
     setNewName('');
@@ -102,14 +114,17 @@ export default function CategoryManager() {
     const error = validateName(name, editingId);
 
     if (error) {
-      setErrorMessage(error);
+      showError(error);
       return;
     }
 
     const ok = await run(() => updateCategory(editingId, name), {
       onError: handleNotFound(editingId),
     });
-    if (!ok) return;
+    if (!ok) {
+      scrollToError();
+      return;
+    }
 
     // 名前だけ変える（使用件数はそのまま）
     setCategories((prev) =>
@@ -124,7 +139,7 @@ export default function CategoryManager() {
   const handleDelete = async (id: number, name: string, usageCount: number) => {
     // 使用中のカテゴリは削除できないようにする
     if (usageCount > 0) {
-      setErrorMessage(
+      showError(
         `「${name}」は予算・支出で ${usageCount} 件使用されているため削除できません。先に予算・支出のカテゴリを変更してください。`,
       );
       return;
@@ -135,7 +150,10 @@ export default function CategoryManager() {
     }
 
     const ok = await run(() => deleteCategory(id), { onError: handleNotFound(id) });
-    if (!ok) return;
+    if (!ok) {
+      scrollToError();
+      return;
+    }
 
     setCategories((prev) => removeById(prev, id));
 
