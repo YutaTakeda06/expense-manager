@@ -8,6 +8,9 @@ const dbConfig = {
   user: process.env.DB_USER,
   password: process.env.DB_PASS,
   database: process.env.DB_NAME,
+  // DB_SSL=true のときだけ暗号化して接続する（公開環境の TiDB Cloud では必須。手元の DB では不要）
+  ssl:
+    process.env.DB_SSL === 'true' ? { minVersion: 'TLSv1.2', rejectUnauthorized: true } : undefined,
   // DATE 型を JavaScript の Date ではなく文字列（例：'2026-12-01'）のまま受け取る
   // ※Date にすると JSON 化したときに UTC に変換され、日付が前日にずれるため
   dateStrings: true,

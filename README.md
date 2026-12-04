@@ -49,6 +49,7 @@
    | `DB_USER` | MySQL のユーザー名 |
    | `DB_PASS` | MySQL のパスワード |
    | `DB_NAME` | データベース名 |
+   | `DB_SSL` | `true` にすると DB に暗号化して接続する（TiDB Cloud では必須。手元の DB では不要） |
    | `BASE_URL` | アプリの URL（例：`http://localhost:3000`） |
    | `JWT_SECRET` | JWT の署名に使う秘密鍵（十分に長いランダムな文字列） |
 
