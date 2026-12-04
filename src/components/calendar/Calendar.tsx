@@ -1,6 +1,6 @@
 'use client';
 
-import { useMemo, useState } from 'react';
+import { useMemo, useRef, useState } from 'react';
 import CalendarGrid from '@/components/calendar/CalendarGrid';
 import BudgetExpenseSummary from '@/components/calendar/BudgetExpenseSummary';
 import DailyEntryList from '@/components/calendar/DailyEntryList';
@@ -29,6 +29,9 @@ type EntryModalState = {
   editingItem: Budget | Expense | null;
 };
 
+// 明細をカレンダーの右に並べる画面幅（Tailwind の xl と同じ 1280px）
+const XL_MEDIA_QUERY = '(min-width: 80rem)';
+
 export default function Calendar() {
   // 表示する年月を管理
   const [currentDate, setCurrentDate] = useState(new Date());
@@ -54,6 +57,8 @@ export default function Calendar() {
   } = useFetchExpenseData(currentMonth);
   // 選択中の日付を管理
   const [selectedDate, setSelectedDate] = useState<string | null>(null);
+  // 年月・月切り替えの欄（1280px 未満で日付を選んだときに、ここが画面の上端に来るようにスクロールする）
+  const monthHeaderRef = useRef<HTMLDivElement>(null);
   // 予備費フォームの表示状態
   const [isReserveModalOpen, setIsReserveModalOpen] = useState(false);
   // 予算・支出フォームの表示状態（null の場合は閉じている）
@@ -102,6 +107,19 @@ export default function Calendar() {
   // 翌月へ移動
   const handleNextMonth = () => {
     changeMonth(new Date(year, month, 1));
+  };
+
+  // 日付を選ぶ
+  // 1280px 未満は明細がカレンダーの下にあり、日付を押しても画面が変わらないように見えるため、
+  // 年月・月切り替えが画面の上端に来るまで自動でスクロールする（2列で並べている xl 以上はそのまま）
+  // ※明細の欄を基準にすると、明細の量によってスクロールできる量が変わり止まる位置がずれるため、
+  //   明細の量に左右されない年月の欄を基準にする（その下にカレンダー・明細が続けて見える）
+  const handleSelectDate = (date: string) => {
+    setSelectedDate(date);
+
+    if (!window.matchMedia(XL_MEDIA_QUERY).matches) {
+      monthHeaderRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }
   };
 
   // 予算・支出フォームを開く（前回のエラー・お知らせは消す）
@@ -255,7 +273,8 @@ export default function Calendar() {
         <BudgetExpenseSummary summary={monthlySummary} onOpenReserveModal={openReserveModal} />
 
         {/* 年月・月切り替え */}
-        <div className="flex items-center justify-between mb-4">
+        {/* ※scroll-mt-3：自動スクロールしたときに画面の上端にぴったり付かないよう少し余白を空ける */}
+        <div ref={monthHeaderRef} className="flex items-center justify-between mb-4 scroll-mt-3">
           <button onClick={handlePrevMonth} className={secondaryButtonStyle}>
             前月
           </button>
@@ -283,7 +302,7 @@ export default function Calendar() {
           holidays={holidays}
           selectedDate={selectedDate}
           dailyTotals={dailyTotals}
-          onSelectDate={setSelectedDate}
+          onSelectDate={handleSelectDate}
         />
       </div>
 
