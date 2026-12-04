@@ -1,6 +1,6 @@
 'use client';
 
-import { Wallet } from 'lucide-react';
+import { Pencil, Wallet } from 'lucide-react';
 import type { MonthlySummary } from '@/lib/shared/calendarSummary';
 import { formatYen } from '@/lib/shared/format';
 import { cardStyle, clickableCardStyle } from '@/lib/shared/styles';
@@ -10,6 +10,15 @@ type BudgetExpenseSummaryProps = {
   summary: MonthlySummary;
   onOpenReserveModal: () => void;
 };
+
+// カード1枚の中身（見出し・金額・補足）の文字のスタイル
+// ※lg 以上では4枚を横1列に並べるため、1枚の幅が狭くても収まる大きさにしている
+const labelStyle = 'text-xs text-gray-500';
+const amountStyle = 'text-lg font-bold whitespace-nowrap';
+const detailStyle = 'mt-0.5 text-xs text-gray-400';
+
+// 金額がマイナスなら赤、それ以外は指定の色
+const amountColor = (amount: number, color: string) => (amount < 0 ? 'text-red-500' : color);
 
 export default function BudgetExpenseSummary({
   summary,
@@ -27,68 +36,55 @@ export default function BudgetExpenseSummary({
   } = summary;
 
   return (
-    <>
-      {/* 月間合計 */}
-      <div className="mb-4 space-y-4">
-        {/* 1段目 */}
-        <div className="grid grid-cols-2 gap-4">
-          {/* 予算合計 */}
-          <div className={`${cardStyle} p-4 text-center`}>
-            <p className="text-sm text-gray-500">予算合計（予備費含む）</p>
-            <p className="text-xl font-bold text-blue-600">{formatYen(totalBudget)}</p>
-          </div>
-
-          {/* 支出合計 */}
-          <div className={`${cardStyle} p-4 text-center`}>
-            <p className="text-sm text-gray-500">支出合計</p>
-            <p className="text-xl font-bold text-red-500">{formatYen(expense)}</p>
-          </div>
-        </div>
-
-        {/* 2段目 */}
-        <div className="grid grid-cols-2 gap-4">
-          {/* 通常予算残額 */}
-          <div className={`${cardStyle} p-4 text-center`}>
-            <p className="text-sm text-gray-500">通常予算残額</p>
-
-            <p
-              className={`text-xl font-bold ${
-                normalRemainingBudget < 0 ? 'text-red-500' : 'text-blue-600'
-              }`}
-            >
-              {formatYen(normalRemainingBudget)}
-            </p>
-
-            <p className="text-xs text-gray-400 mt-1">
-              {formatYen(budget)} − {formatYen(normalExpense)}
-            </p>
-          </div>
-
-          {/* 予備費残高 */}
-          <button
-            type="button"
-            onClick={onOpenReserveModal}
-            className={`${clickableCardStyle} p-4 text-center`}
-          >
-            <div className="flex items-center justify-center gap-1 text-gray-500">
-              <Wallet size={16} />
-              <p className="text-sm">予備費残高（クリックして編集）</p>
-            </div>
-
-            <p
-              className={`text-xl font-bold ${
-                reserveRemainingBudget < 0 ? 'text-red-500' : 'text-green-600'
-              }`}
-            >
-              {formatYen(reserveRemainingBudget)}
-            </p>
-
-            <p className="text-xs text-gray-400 mt-1">
-              {formatYen(reserveBudget)} − {formatYen(reserveExpense)}
-            </p>
-          </button>
-        </div>
+    // 月間合計（lg 以上は横1列の4枚、それより狭い画面は2枚ずつ2段）
+    // ※カレンダーに高さを回すため、広い画面では1段にまとめている
+    <div className="mb-4 grid grid-cols-2 gap-3 lg:grid-cols-4">
+      {/* 予算合計 */}
+      <div className={`${cardStyle} p-3 text-center`}>
+        <p className={labelStyle}>予算合計</p>
+        <p className={`${amountStyle} text-blue-600`}>{formatYen(totalBudget)}</p>
+        <p className={detailStyle}>うち予備費 {formatYen(reserveBudget)}</p>
       </div>
-    </>
+
+      {/* 支出合計 */}
+      <div className={`${cardStyle} p-3 text-center`}>
+        <p className={labelStyle}>支出合計</p>
+        <p className={`${amountStyle} text-red-500`}>{formatYen(expense)}</p>
+        <p className={detailStyle}>うち予備費 {formatYen(reserveExpense)}</p>
+      </div>
+
+      {/* 通常予算残額 */}
+      <div className={`${cardStyle} p-3 text-center`}>
+        <p className={labelStyle}>通常予算残額</p>
+        <p className={`${amountStyle} ${amountColor(normalRemainingBudget, 'text-blue-600')}`}>
+          {formatYen(normalRemainingBudget)}
+        </p>
+        <p className={detailStyle}>
+          {formatYen(budget)} − {formatYen(normalExpense)}
+        </p>
+      </div>
+
+      {/* 予備費残高（押すと予備費の設定フォームを開く） */}
+      <button
+        type="button"
+        onClick={onOpenReserveModal}
+        title="クリックして予備費を設定"
+        className={`${clickableCardStyle} p-3 text-center`}
+      >
+        <span className={`flex items-center justify-center gap-1 ${labelStyle}`}>
+          <Wallet size={14} />
+          予備費残高
+          <Pencil size={12} aria-label="（クリックして編集）" />
+        </span>
+        <span
+          className={`block ${amountStyle} ${amountColor(reserveRemainingBudget, 'text-green-600')}`}
+        >
+          {formatYen(reserveRemainingBudget)}
+        </span>
+        <span className={`block ${detailStyle}`}>
+          {formatYen(reserveBudget)} − {formatYen(reserveExpense)}
+        </span>
+      </button>
+    </div>
   );
 }

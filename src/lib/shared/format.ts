@@ -1,8 +1,13 @@
 // 表示や日付キーの書式（画面・集計のどこから使っても同じ形になるよう、ここだけで定義する）
 
+// 数値を3桁区切りにする（例：1234 → '1,234'）
+export function formatNumber(amount: number) {
+  return amount.toLocaleString();
+}
+
 // 金額を「1,234円」の形にする
 export function formatYen(amount: number) {
-  return `${amount.toLocaleString()}円`;
+  return `${formatNumber(amount)}円`;
 }
 
 // 数値を2桁の文字列にする（例：1 → '01'）

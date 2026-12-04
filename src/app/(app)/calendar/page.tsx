@@ -6,8 +6,9 @@ export const metadata: Metadata = { title: 'カレンダー' };
 
 export default function CalendarPage() {
   return (
-    // lg以上では画面の高さに固定（低すぎる画面では 640px を下限にしてスクロール）
-    <main className="p-6 lg:h-screen lg:min-h-160">
+    // xl（1280px）以上では画面の高さに固定（低すぎる画面では 640px を下限にしてスクロール）
+    // スマホ（sm 未満）は左右の余白を 12px にして、カレンダーを広く使う
+    <main className="px-3 py-4 sm:p-6 xl:h-screen xl:min-h-160">
       <Calendar />
     </main>
   );

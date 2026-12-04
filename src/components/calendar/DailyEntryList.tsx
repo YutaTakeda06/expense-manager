@@ -45,7 +45,7 @@ export default function DailyEntryList({
       </h3>
 
       {selectedDate && (
-        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-1">
+        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-1">
           <EntrySection
             type="budget"
             items={selectedBudgets}
@@ -110,15 +110,19 @@ function EntrySection<T extends Budget>({
               type="button"
               key={item.id}
               onClick={() => onEdit(item)}
-              className="w-full flex justify-between text-sm text-left hover:bg-gray-100 rounded p-1"
+              className="w-full flex justify-between gap-2 text-sm text-left hover:bg-gray-100 rounded p-1"
             >
-              <p>
+              {/* カテゴリ名・メモ（長い場合はこちらを折り返す。min-w-0 で金額の幅を奪わないようにする） */}
+              <p className="min-w-0 wrap-break-word">
                 {getLabel(item)}
                 {item.memo && <>（{item.memo}）</>}
                 {getNote?.(item)}
               </p>
 
-              <span className={`font-bold ${colors.text}`}>{formatYen(item.amount)}</span>
+              {/* 金額（縮めず・折り返さない。7桁＋「円」でも1行で表示する） */}
+              <span className={`shrink-0 whitespace-nowrap tabular-nums font-bold ${colors.text}`}>
+                {formatYen(item.amount)}
+              </span>
             </button>
           ))}
         </div>

@@ -2,7 +2,7 @@
 
 import type { DailyTotal } from '@/lib/shared/calendarSummary';
 import { Wallet } from 'lucide-react';
-import { formatYen, toDateKey } from '@/lib/shared/format';
+import { formatNumber, toDateKey } from '@/lib/shared/format';
 import { cardStyle } from '@/lib/shared/styles';
 
 type CalendarGridProps = {
@@ -13,6 +13,16 @@ type CalendarGridProps = {
   dailyTotals: Record<string, DailyTotal>;
   onSelectDate: (date: string) => void;
 };
+
+// マスの中の金額（スマホ（sm 未満）はマスが狭いので「円」を付けずに数字だけ表示する）
+function Yen({ amount }: { amount: number }) {
+  return (
+    <>
+      {formatNumber(amount)}
+      <span className="max-sm:hidden">円</span>
+    </>
+  );
+}
 
 export default function CalendarGrid({
   year,
@@ -51,16 +61,20 @@ export default function CalendarGrid({
 
   return (
     // 白いカードの中にカレンダーを置く
-    // lg以上では残りの高さいっぱいに広げ、最大の6週分で行を等分する（マスの大きさを月によらず一定にする）
+    // xl（1280px）以上では残りの高さいっぱいに広げ、最大の6週分で行を等分する（マスの大きさを月によらず一定にする）
     // 5週以下の月は存在する週だけ描画し、残りの行は何も表示しない
     // ※空白部分に枠線が伸びないよう、外枠ではなく各マスに右・下の線を付けている（右端の列は付けない）
-    <div className={`${cardStyle} overflow-hidden lg:flex lg:flex-1 lg:min-h-0 lg:flex-col`}>
-      <div className="grid grid-cols-7 lg:grid-rows-[auto_repeat(6,minmax(0,1fr))] lg:flex-1 lg:min-h-0">
+    // スマホ（sm 未満）はページの左右の余白（12px）を打ち消して画面の端まで広げ、
+    // カードの角丸・左右の枠線・影を外す（max-sm: は sm 未満だけに効くので、cardStyle を確実に上書きできる）
+    <div
+      className={`${cardStyle} -mx-3 max-sm:rounded-none max-sm:border-x-0 max-sm:shadow-none sm:mx-0 overflow-hidden xl:flex xl:flex-1 xl:min-h-0 xl:flex-col`}
+    >
+      <div className="grid grid-cols-7 xl:grid-rows-[auto_repeat(6,minmax(0,1fr))] xl:flex-1 xl:min-h-0">
         {/* 曜日 */}
         {['日', '月', '火', '水', '木', '金', '土'].map((day, index) => (
           <div
             key={day}
-            className={`bg-gray-50 py-2 text-center text-sm font-bold border-b border-gray-200
+            className={`bg-gray-50 py-2 max-sm:py-1 text-center text-sm 2xl:text-base font-bold border-b border-gray-200
               ${index === 0 ? 'text-red-500' : ''}
               ${index === 6 ? 'text-blue-500' : ''}
             `}
@@ -76,7 +90,7 @@ export default function CalendarGrid({
               return (
                 <div
                   key={`${weekIndex}-${dayIndex}`}
-                  className={`min-h-24 lg:min-h-0 p-2 border-b border-gray-200 ${
+                  className={`min-h-24 max-sm:min-h-14 xl:min-h-0 p-2 max-sm:p-1 border-b border-gray-200 ${
                     dayIndex === 6 ? '' : 'border-r'
                   }`}
                 />
@@ -105,36 +119,55 @@ export default function CalendarGrid({
               <div
                 key={`${weekIndex}-${dayIndex}`}
                 onClick={() => onSelectDate(dateKey)}
-                className={`min-h-24 lg:min-h-0 overflow-hidden p-2 border-b border-gray-200 cursor-pointer transition hover:bg-gray-50
+                className={`min-h-24 max-sm:min-h-14 xl:min-h-0 overflow-hidden p-2 max-sm:p-1 border-b border-gray-200 cursor-pointer transition hover:bg-gray-50
                 ${dayIndex === 6 ? '' : 'border-r'}
                 ${isSelected ? 'bg-blue-50 ring-2 ring-inset ring-blue-500' : ''}
               `}
               >
                 {/* 日付 */}
-                <span
-                  className={`
-                  ${isToday ? 'bg-blue-600 text-white rounded-full w-7 h-7 flex items-center justify-center font-bold' : ''}
-                  ${!isToday && isRed ? 'text-red-500' : ''}
-                  ${!isToday && dayIndex === 6 && !holidayName ? 'text-blue-500' : ''}
-                `}
-                >
-                  {day}
-                </span>
+                {/* ※どの日も同じ大きさの丸い枠（高さ24px）で表示し、今日は枠に色を付けるだけにする */}
+                {/*   （今日だけ枠を大きくすると、そのマスだけ中身が高くなって金額がはみ出すため） */}
+                {/* ※2xl（幅1536px）以上はマスが大きいので、枠と文字を1段階大きくする（全日共通） */}
+                {/* ※スマホ（sm 未満）はマスの高さを詰めるため、枠と文字を1段階小さくする */}
+                <div className="flex items-start justify-between">
+                  <span
+                    className={`flex h-6 w-6 max-sm:h-5 max-sm:w-5 2xl:h-8 2xl:w-8 items-center justify-center rounded-full text-sm max-sm:text-xs 2xl:text-base
+                    ${isToday ? 'bg-blue-600 text-white font-bold' : ''}
+                    ${!isToday && isRed ? 'text-red-500' : ''}
+                    ${!isToday && dayIndex === 6 && !holidayName ? 'text-blue-500' : ''}
+                  `}
+                  >
+                    {day}
+                  </span>
+
+                  {/* 予備費からの支出がある日のアイコン（スマホ（sm 未満）だけ、日付の右に表示） */}
+                  {/* ※スマホはマスが狭く、金額の横に並べると桁が増えたときにアイコンが押しつぶされるため。 */}
+                  {/*   日付の行の空いている所に置き、マスの高さを増やさないようにする */}
+                  {dailyTotal?.hasReserveExpense && (
+                    <Wallet size={12} className="mt-1 shrink-0 text-red-500 sm:hidden" />
+                  )}
+                </div>
 
                 {/* 予算・支出 */}
-                <div className="mt-1 text-xs space-y-0.5 text-right">
+                {/* ※2xl（幅1536px）以上は文字・アイコンを1段階大きくする */}
+                {/* ※スマホ（sm 未満）はマスが狭いので 10px にし、行の高さも詰める */}
+                <div className="text-xs max-sm:text-[10px] max-sm:leading-3 2xl:text-sm space-y-0.5 2xl:space-y-1 text-right">
                   {dailyTotal?.budget > 0 && (
-                    <p className="text-blue-600">{formatYen(dailyTotal.budget)}</p>
+                    <p className="text-blue-600">
+                      <Yen amount={dailyTotal.budget} />
+                    </p>
                   )}
 
                   {dailyTotal?.expense > 0 && (
                     <div className="flex items-center justify-end gap-1">
-                      {/* 予備費からの支出がある日はアイコンを表示 */}
+                      {/* 予備費からの支出がある日はアイコンを表示（スマホでは日付の右に表示するので隠す） */}
                       {dailyTotal.hasReserveExpense && (
-                        <Wallet size={14} className="text-red-500" />
+                        <Wallet size={14} className="text-red-500 max-sm:hidden 2xl:size-4" />
                       )}
 
-                      <p className="text-red-500">{formatYen(dailyTotal.expense)}</p>
+                      <p className="text-red-500">
+                        <Yen amount={dailyTotal.expense} />
+                      </p>
                     </div>
                   )}
                 </div>

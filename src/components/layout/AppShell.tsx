@@ -18,7 +18,8 @@ export default function AppShell({ children }: { children: React.ReactNode }) {
     <div className="flex flex-1">
       <SideMenu onResetPage={handleResetPage} />
       {/* 背景を薄いグレーにして、白いカードを浮き上がらせる */}
-      <div key={resetKey} className="flex-1 min-w-0 bg-gray-50">
+      {/* ※スマホでは画面下にメニュー（高さ約56px）が重なるので、その分の余白を下に空ける */}
+      <div key={resetKey} className="flex-1 min-w-0 bg-gray-50 pb-16 md:pb-0">
         {children}
       </div>
     </div>

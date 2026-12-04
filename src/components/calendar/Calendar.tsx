@@ -212,9 +212,9 @@ export default function Calendar() {
   }
 
   return (
-    // lg以上：左に月間合計・カレンダー、右に明細の2列（画面の高さに収める）
-    // lg未満：従来どおり縦に並べてスクロール
-    <div className="w-full h-full flex flex-col gap-6 lg:flex-row">
+    // xl（1280px）以上：左に月間合計・カレンダー、右に明細の2列（画面の高さに収める）
+    // 1280px 未満：明細をカレンダーの下に並べてスクロール（2列だとカレンダーが窮屈になるため）
+    <div className="w-full h-full flex flex-col gap-6 xl:flex-row">
       {/* 予備費の設定フォーム */}
       {isReserveModalOpen && (
         <ReserveBudgetModal
@@ -245,7 +245,7 @@ export default function Calendar() {
 
       {/* 左列：月間合計・年月切り替え・カレンダー */}
       <div
-        className={`flex flex-col min-w-0 lg:flex-1 lg:min-h-0 ${fetchingStyle}`}
+        className={`flex flex-col min-w-0 xl:flex-1 xl:min-h-0 ${fetchingStyle}`}
         aria-busy={isFetching}
       >
         {/* お知らせ（データが既に削除されていた場合など） */}
@@ -289,7 +289,7 @@ export default function Calendar() {
 
       {/* 右列：選択した日付の明細（多い場合はこの欄の中だけスクロール） */}
       <div
-        className={`lg:w-80 xl:w-96 lg:shrink-0 lg:min-h-0 lg:overflow-y-auto ${fetchingStyle}`}
+        className={`xl:w-80 2xl:w-96 xl:shrink-0 xl:min-h-0 xl:overflow-y-auto ${fetchingStyle}`}
         aria-busy={isFetching}
       >
         <DailyEntryList
