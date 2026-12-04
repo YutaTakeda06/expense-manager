@@ -2,6 +2,7 @@ import React from 'react';
 import { Lock, Mail, User } from 'lucide-react';
 import FormError from '@/components/common/FormError';
 import SubmitButton from '@/components/common/SubmitButton';
+import PasswordField from '@/components/common/PasswordField';
 import TextField from '@/components/common/TextField';
 import { PASSWORD_MIN_LENGTH } from '@/lib/shared/validationRules';
 
@@ -56,21 +57,19 @@ export default function UserForm({
 
       {withPassword && (
         <>
-          <TextField
+          <PasswordField
             label="パスワード"
             name="password"
             icon={Lock}
-            type="password"
             required
             minLength={PASSWORD_MIN_LENGTH}
             autoComplete="new-password"
             placeholder={`${PASSWORD_MIN_LENGTH}文字以上`}
           />
-          <TextField
+          <PasswordField
             label="パスワード（確認用）"
             name="confirmPassword"
             icon={Lock}
-            type="password"
             required
             minLength={PASSWORD_MIN_LENGTH}
             autoComplete="new-password"

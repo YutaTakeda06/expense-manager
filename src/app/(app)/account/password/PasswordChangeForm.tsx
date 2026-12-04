@@ -4,7 +4,7 @@ import { useRouter } from 'next/navigation';
 import { KeyRound, Lock } from 'lucide-react';
 import FormError from '@/components/common/FormError';
 import SubmitButton from '@/components/common/SubmitButton';
-import TextField from '@/components/common/TextField';
+import PasswordField from '@/components/common/PasswordField';
 import { useAsyncAction } from '@/hooks/useAsyncAction';
 import { changePassword } from '@/lib/client/userApi';
 import { PASSWORD_MIN_LENGTH } from '@/lib/shared/validationRules';
@@ -44,30 +44,27 @@ export default function PasswordChangeForm() {
     <form onSubmit={handleSubmit}>
       <FormError message={errorMessage} />
 
-      <TextField
+      <PasswordField
         label="現在のパスワード"
         name="oldPassword"
         icon={Lock}
-        type="password"
         required
         autoComplete="current-password"
         placeholder="現在のパスワードを入力"
       />
-      <TextField
+      <PasswordField
         label="新しいパスワード"
         name="newPassword"
         icon={KeyRound}
-        type="password"
         required
         minLength={PASSWORD_MIN_LENGTH}
         autoComplete="new-password"
         placeholder={`${PASSWORD_MIN_LENGTH}文字以上`}
       />
-      <TextField
+      <PasswordField
         label="新しいパスワード（確認用）"
         name="confirmPassword"
         icon={KeyRound}
-        type="password"
         required
         minLength={PASSWORD_MIN_LENGTH}
         autoComplete="new-password"

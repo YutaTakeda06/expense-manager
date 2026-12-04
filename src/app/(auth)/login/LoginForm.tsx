@@ -4,6 +4,7 @@ import { useRouter } from 'next/navigation';
 import { Lock, Mail } from 'lucide-react';
 import FormError from '@/components/common/FormError';
 import SubmitButton from '@/components/common/SubmitButton';
+import PasswordField from '@/components/common/PasswordField';
 import TextField from '@/components/common/TextField';
 import { useAsyncAction } from '@/hooks/useAsyncAction';
 import { login } from '@/lib/client/userApi';
@@ -60,11 +61,10 @@ export default function LoginForm({ redirectTo, isExpired }: LoginFormProps) {
         autoComplete="email"
         placeholder="example@mail.com"
       />
-      <TextField
+      <PasswordField
         label="パスワード"
         name="password"
         icon={Lock}
-        type="password"
         required
         autoComplete="current-password"
         placeholder="パスワードを入力"
