@@ -264,11 +264,6 @@ export default function Calendar() {
             <h2 className="text-2xl font-bold">
               {year}年{month}月
             </h2>
-            {isFetching && (
-              <p className="text-xs text-gray-500" role="status">
-                読み込み中...
-              </p>
-            )}
             {hasHolidayError && (
               <p className="text-xs text-gray-500">
                 祝日を取得できなかったため、祝日は表示していません。
