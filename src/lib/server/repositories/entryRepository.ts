@@ -1,5 +1,6 @@
 import 'server-only';
 import { executeMutation, executeQuery } from '@/lib/server/db';
+import { getMonthRange } from '@/lib/shared/format';
 import type { EntryInput } from '@/lib/server/entryRequest';
 import type { Budget } from '@/types/budget';
 import type { BudgetType, EntryType } from '@/types/entry';
@@ -50,11 +51,26 @@ const toEntry = (row: EntryRow): Entry => ({
 });
 
 // ユーザーの予算・支出の一覧（日付順）
-export async function findEntries(type: EntryType, userId: number): Promise<Entry[]> {
+// month（'YYYY-MM'）を渡すとその月の分だけ取得する（(user_id, date) のインデックスで絞り込む）
+export async function findEntries(
+  type: EntryType,
+  userId: number,
+  month?: string,
+): Promise<Entry[]> {
   const { table } = ENTRY_TABLES[type];
+  const select = `SELECT id, ${getColumns(type).join(', ')} FROM ${table}`;
+
+  if (month === undefined) {
+    const rows = await executeQuery<EntryRow>(`${select} WHERE user_id = ? ORDER BY date, id;`, [
+      userId,
+    ]);
+    return rows.map(toEntry);
+  }
+
+  const { start, end } = getMonthRange(month);
   const rows = await executeQuery<EntryRow>(
-    `SELECT id, ${getColumns(type).join(', ')} FROM ${table} WHERE user_id = ? ORDER BY date, id;`,
-    [userId],
+    `${select} WHERE user_id = ? AND date >= ? AND date < ? ORDER BY date, id;`,
+    [userId, start, end],
   );
   return rows.map(toEntry);
 }

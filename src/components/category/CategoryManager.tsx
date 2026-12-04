@@ -4,12 +4,7 @@ import { useState } from 'react';
 import DataLoadStatus from '@/components/common/DataLoadStatus';
 import FormError from '@/components/common/FormError';
 import { useAsyncAction } from '@/hooks/useAsyncAction';
-import {
-  combineLoadStatus,
-  useBudgets,
-  useCategories,
-  useExpenses,
-} from '@/hooks/useFetchExpenseData';
+import { useCategoriesWithUsage } from '@/hooks/useFetchExpenseData';
 import { CATEGORY_NAME_MAX_LENGTH } from '@/lib/shared/validationRules';
 import { cardStyle, inputStyle, pageTitleStyle, primaryButtonStyle } from '@/lib/shared/styles';
 import { getErrorMessage, isNotFoundError } from '@/lib/client/apiClient';
@@ -17,14 +12,14 @@ import { createCategory, deleteCategory, updateCategory } from '@/lib/client/exp
 import { removeById, upsertById } from '@/lib/shared/listUtils';
 
 export default function CategoryManager() {
-  // カテゴリと、使用件数を数えるための予算・支出を API から取得（予備費は使わないので取得しない）
-  const categoryData = useCategories();
-  const budgetData = useBudgets();
-  const expenseData = useExpenses();
-  const { isLoading, loadError, reload } = combineLoadStatus(categoryData, budgetData, expenseData);
-  const { data: categories, setData: setCategories } = categoryData;
-  const budgetList = budgetData.data;
-  const expenseList = expenseData.data;
+  // カテゴリを API から取得（予算・支出で使われている件数は API が DB で数えて返す）
+  const {
+    data: categories,
+    setData: setCategories,
+    isLoading,
+    loadError,
+    reload,
+  } = useCategoriesWithUsage();
 
   // 追加フォームの入力値
   const [newName, setNewName] = useState('');
@@ -49,11 +44,6 @@ export default function CategoryManager() {
 
     return null;
   };
-
-  // カテゴリを使用している予算・支出の件数
-  const getUsageCount = (categoryId: number) =>
-    budgetList.filter((budget) => budget.categoryId === categoryId).length +
-    expenseList.filter((expense) => expense.categoryId === categoryId).length;
 
   // API の呼び出し（処理中はボタンを押せなくする）
   // 入力チェック・API のエラーは errorMessage に入れて、画面上部の FormError に表示する
@@ -87,7 +77,7 @@ export default function CategoryManager() {
     });
     if (!ok) return;
 
-    setCategories((prev) => upsertById(prev, { id: newId, categoryName: name }));
+    setCategories((prev) => upsertById(prev, { id: newId, categoryName: name, usageCount: 0 }));
     setNewName('');
   };
 
@@ -121,14 +111,17 @@ export default function CategoryManager() {
     });
     if (!ok) return;
 
-    setCategories((prev) => upsertById(prev, { id: editingId, categoryName: name }));
+    // 名前だけ変える（使用件数はそのまま）
+    setCategories((prev) =>
+      prev.map((category) =>
+        category.id === editingId ? { ...category, categoryName: name } : category,
+      ),
+    );
     handleCancelEdit();
   };
 
   // カテゴリを削除（DB から削除してから画面に反映）
-  const handleDelete = async (id: number, name: string) => {
-    const usageCount = getUsageCount(id);
-
+  const handleDelete = async (id: number, name: string, usageCount: number) => {
     // 使用中のカテゴリは削除できないようにする
     if (usageCount > 0) {
       setErrorMessage(
@@ -189,8 +182,6 @@ export default function CategoryManager() {
       {categories.length > 0 ? (
         <ul className={`${cardStyle} divide-y divide-gray-100`}>
           {categories.map((category) => {
-            const usageCount = getUsageCount(category.id);
-
             return (
               <li key={category.id} className="flex items-center gap-2 px-4 py-3">
                 {editingId === category.id ? (
@@ -232,7 +223,7 @@ export default function CategoryManager() {
                   <>
                     <span className="flex-1">{category.categoryName}</span>
 
-                    <span className="text-sm text-gray-400">使用中 {usageCount} 件</span>
+                    <span className="text-sm text-gray-400">使用中 {category.usageCount} 件</span>
 
                     <button
                       type="button"
@@ -244,7 +235,9 @@ export default function CategoryManager() {
 
                     <button
                       type="button"
-                      onClick={() => handleDelete(category.id, category.categoryName)}
+                      onClick={() =>
+                        handleDelete(category.id, category.categoryName, category.usageCount)
+                      }
                       disabled={isSubmitting}
                       className="px-3 py-1 text-red-600 border border-red-600 rounded-lg hover:bg-red-50 disabled:opacity-50"
                     >

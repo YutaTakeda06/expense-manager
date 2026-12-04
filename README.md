@@ -34,7 +34,11 @@
    npm install
    ```
 
-2. MySQL にデータベースを作成し、`users`・`categories`・`budgets`・`expenses`・`reserve_budgets` の各テーブルを作成します。
+2. MySQL にデータベースを作成し、[db/schema.sql](db/schema.sql) を実行してテーブル（`users`・`categories`・`budgets`・`expenses`・`reserve_budgets`）とインデックスを作成します。
+
+   ```bash
+   mysql -u ユーザー名 -p データベース名 < db/schema.sql
+   ```
 
 3. プロジェクト直下に `.env.development` を作成し、次の環境変数を設定します。
 
@@ -67,6 +71,8 @@
 ## ディレクトリ構成
 
 ```
+db/
+└── schema.sql          # テーブル定義・インデックス
 src/
 ├── app/
 │   ├── (app)/          # ログイン後の画面（サイドメニューあり）

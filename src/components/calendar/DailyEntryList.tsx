@@ -1,5 +1,6 @@
 'use client';
 
+import { useMemo } from 'react';
 import type { Budget } from '@/types/budget';
 import type { Expense } from '@/types/expense';
 import type { Category } from '@/types/category';
@@ -26,9 +27,15 @@ export default function DailyEntryList({
   onOpenEntryModal,
   onOpenEditModal,
 }: DailyEntryListProps) {
-  // カテゴリ名（カテゴリなしは「ー」と表示）
+  // カテゴリID → カテゴリ名の対応表（明細1件ごとに一覧を探さず、すぐ引けるようにする）
+  const categoryNames = useMemo(
+    () => new Map(categories.map((category) => [category.id, category.categoryName])),
+    [categories],
+  );
+
+  // カテゴリ名（カテゴリなし・見つからない場合は「ー」と表示）
   const getCategoryName = (categoryId?: number | null) =>
-    categories.find((category) => category.id === categoryId)?.categoryName ?? 'ー';
+    (categoryId != null && categoryNames.get(categoryId)) || 'ー';
 
   return (
     // 選択した日付の明細

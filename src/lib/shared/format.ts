@@ -19,3 +19,14 @@ export function toMonthKey(year: number, month: number) {
 export function toDateKey(year: number, month: number, day: number) {
   return `${toMonthKey(year, month)}-${pad2(day)}`;
 }
+
+// 月（YYYY-MM）の期間を返す（start：その月の1日、end：翌月の1日。end の日は含まない）
+// ※DB で「date >= start AND date < end」と絞り込むため（インデックスが効く形）
+export function getMonthRange(monthKey: string) {
+  const [year, month] = monthKey.split('-').map(Number);
+  const next = new Date(year, month, 1); // 翌月の1日（12月なら翌年1月）
+  return {
+    start: `${monthKey}-01`,
+    end: `${toMonthKey(next.getFullYear(), next.getMonth() + 1)}-01`,
+  };
+}

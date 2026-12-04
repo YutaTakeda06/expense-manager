@@ -15,6 +15,7 @@ import {
   updateEntry,
 } from '@/lib/server/repositories/entryRepository';
 import { parseId } from '@/lib/server/routeParams';
+import { isMonthString } from '@/lib/server/validators';
 import { ENTRY_TYPES, type EntryType } from '@/lib/shared/entryTypes';
 
 // 予算・支出の API の処理を作る（予算と支出で同じ処理を使うため、種類を渡して作る）
@@ -29,9 +30,15 @@ export function createEntryCollectionHandlers(type: EntryType) {
 
   return {
     // ログイン中のユーザーの一覧を取得
-    GET() {
+    // ?month=YYYY-MM を付けるとその月の分だけ返す（付けなければ全期間）
+    GET(request: NextRequest) {
       return withAuth(`${label}取得エラー`, async (user) => {
-        return NextResponse.json(await findEntries(type, user.userId));
+        const month = request.nextUrl.searchParams.get('month');
+        if (month !== null && !isMonthString(month)) {
+          return badRequest('月の指定が正しくありません（YYYY-MM 形式で指定してください）。');
+        }
+
+        return NextResponse.json(await findEntries(type, user.userId, month ?? undefined));
       });
     },
 

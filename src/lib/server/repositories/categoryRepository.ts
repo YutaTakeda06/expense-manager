@@ -1,23 +1,31 @@
 import 'server-only';
 import { executeMutation, executeQuery } from '@/lib/server/db';
-import type { Category } from '@/types/category';
+import type { CategoryWithUsage } from '@/types/category';
 
 // categories テーブルの読み書き（SQL と DB の列名はこのファイルの中だけで扱う）
 
 type CategoryRow = {
   id: number;
   category_name: string;
+  usage_count: number | string; // COUNT の合計（ドライバーによって文字列になることがあるため）
 };
 
-const toCategory = (row: CategoryRow): Category => ({
+const toCategory = (row: CategoryRow): CategoryWithUsage => ({
   id: row.id,
   categoryName: row.category_name,
+  usageCount: Number(row.usage_count),
 });
 
-// ユーザーのカテゴリ一覧（登録順）
-export async function findCategories(userId: number): Promise<Category[]> {
+// ユーザーのカテゴリ一覧（登録順）。予算・支出で使われている件数も DB で数えて返す
+// ※件数は budgets・expenses の category_id のインデックスで数える
+export async function findCategories(userId: number): Promise<CategoryWithUsage[]> {
   const rows = await executeQuery<CategoryRow>(
-    'SELECT id, category_name FROM categories WHERE user_id = ? ORDER BY id;',
+    `SELECT c.id, c.category_name,
+       (SELECT COUNT(*) FROM budgets b WHERE b.category_id = c.id)
+       + (SELECT COUNT(*) FROM expenses e WHERE e.category_id = c.id) AS usage_count
+     FROM categories c
+     WHERE c.user_id = ?
+     ORDER BY c.id;`,
     [userId],
   );
   return rows.map(toCategory);

@@ -1,6 +1,6 @@
 'use client';
 
-import { useState } from 'react';
+import { useMemo, useState } from 'react';
 import CalendarGrid from '@/components/calendar/CalendarGrid';
 import BudgetExpenseSummary from '@/components/calendar/BudgetExpenseSummary';
 import DailyEntryList from '@/components/calendar/DailyEntryList';
@@ -30,9 +30,18 @@ type EntryModalState = {
 };
 
 export default function Calendar() {
-  // カテゴリ・予算・支出・予備費データ（画面を開いたときに API から取得）
+  // 表示する年月を管理
+  const [currentDate, setCurrentDate] = useState(new Date());
+
+  // 表示する年月を取得
+  const year = currentDate.getFullYear();
+  const month = currentDate.getMonth() + 1;
+  const currentMonth = toMonthKey(year, month);
+
+  // カテゴリ・予算・支出・予備費データ（予算・支出は表示中の月の分だけ。月を切り替えると取得し直す）
   const {
     isLoading,
+    isFetching,
     loadError,
     reload,
     categories,
@@ -42,9 +51,7 @@ export default function Calendar() {
     setExpenseList,
     reserveBudgetValues,
     setReserveBudgetValues,
-  } = useFetchExpenseData();
-  // 表示する年月を管理
-  const [currentDate, setCurrentDate] = useState(new Date());
+  } = useFetchExpenseData(currentMonth);
   // 選択中の日付を管理
   const [selectedDate, setSelectedDate] = useState<string | null>(null);
   // 予備費フォームの表示状態
@@ -56,35 +63,45 @@ export default function Calendar() {
   // 画面上部に出すお知らせ（編集しようとしたデータが既に削除されていた場合など）
   const [notice, setNotice] = useState('');
 
-  // 表示する年月を取得
-  const year = currentDate.getFullYear();
-  const month = currentDate.getMonth() + 1;
-  const currentMonth = toMonthKey(year, month);
-
   // 表示中の年の祝日（取得できなかった場合は祝日なしで表示し、その旨を知らせる）
   const { holidays, hasError: hasHolidayError } = useHolidays(year);
 
   // 日付ごとの集計・表示月の集計
-  const dailyTotals = calcDailyTotals(budgetList, expenseList);
-  const monthlySummary = calcMonthlySummary(
-    budgetList,
-    expenseList,
-    currentMonth,
-    reserveBudgetValues[currentMonth] ?? 0,
+  // ※モーダルの開閉や日付の選択では数え直さないよう、元のデータが変わったときだけ計算する
+  const reserveBudget = reserveBudgetValues[currentMonth] ?? 0;
+  const dailyTotals = useMemo(
+    () => calcDailyTotals(budgetList, expenseList),
+    [budgetList, expenseList],
+  );
+  const monthlySummary = useMemo(
+    () => calcMonthlySummary(budgetList, expenseList, currentMonth, reserveBudget),
+    [budgetList, expenseList, currentMonth, reserveBudget],
   );
 
   // 選択した日付の予算・支出
-  const selectedBudgets = budgetList.filter((budget) => budget.date === selectedDate);
-  const selectedExpenses = expenseList.filter((expense) => expense.date === selectedDate);
+  const selectedBudgets = useMemo(
+    () => budgetList.filter((budget) => budget.date === selectedDate),
+    [budgetList, selectedDate],
+  );
+  const selectedExpenses = useMemo(
+    () => expenseList.filter((expense) => expense.date === selectedDate),
+    [expenseList, selectedDate],
+  );
+
+  // 表示する月を変える（選択中の日付は別の月のため解除する。データはその月の分を取得し直す）
+  const changeMonth = (date: Date) => {
+    setCurrentDate(date);
+    setSelectedDate(null);
+  };
 
   // 前月へ移動
   const handlePrevMonth = () => {
-    setCurrentDate(new Date(year, month - 2, 1));
+    changeMonth(new Date(year, month - 2, 1));
   };
 
   // 翌月へ移動
   const handleNextMonth = () => {
-    setCurrentDate(new Date(year, month, 1));
+    changeMonth(new Date(year, month, 1));
   };
 
   // 予算・支出フォームを開く（前回のエラー・お知らせは消す）
@@ -186,6 +203,9 @@ export default function Calendar() {
     setEntryModal(null);
   };
 
+  // 月を切り替えて取得し直している間は、前の表示を薄くする
+  const fetchingStyle = `transition-opacity ${isFetching ? 'opacity-50' : ''}`;
+
   // API からの読み込み中・失敗時
   if (isLoading || loadError) {
     return <DataLoadStatus isLoading={isLoading} loadError={loadError} onRetry={reload} />;
@@ -224,7 +244,10 @@ export default function Calendar() {
       )}
 
       {/* 左列：月間合計・年月切り替え・カレンダー */}
-      <div className="flex flex-col min-w-0 lg:flex-1 lg:min-h-0">
+      <div
+        className={`flex flex-col min-w-0 lg:flex-1 lg:min-h-0 ${fetchingStyle}`}
+        aria-busy={isFetching}
+      >
         {/* お知らせ（データが既に削除されていた場合など） */}
         <FormError message={notice} />
 
@@ -241,6 +264,11 @@ export default function Calendar() {
             <h2 className="text-2xl font-bold">
               {year}年{month}月
             </h2>
+            {isFetching && (
+              <p className="text-xs text-gray-500" role="status">
+                読み込み中...
+              </p>
+            )}
             {hasHolidayError && (
               <p className="text-xs text-gray-500">
                 祝日を取得できなかったため、祝日は表示していません。
@@ -265,7 +293,10 @@ export default function Calendar() {
       </div>
 
       {/* 右列：選択した日付の明細（多い場合はこの欄の中だけスクロール） */}
-      <div className="lg:w-80 xl:w-96 lg:shrink-0 lg:min-h-0 lg:overflow-y-auto">
+      <div
+        className={`lg:w-80 xl:w-96 lg:shrink-0 lg:min-h-0 lg:overflow-y-auto ${fetchingStyle}`}
+        aria-busy={isFetching}
+      >
         <DailyEntryList
           selectedDate={selectedDate}
           selectedBudgets={selectedBudgets}
